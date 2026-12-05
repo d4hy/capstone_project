@@ -1,10 +1,11 @@
-# Project 2: Capstone Fullstack Banking App
+# Capstone Project: Fullstack Banking App
 
 Extend the Project 1 Spring Boot banking backend with a React or Angular frontend and automated AWS deployment.
 
 ## Source and starting point
 
 - Requirements: [Capstone Project: Fullstack Banking App](https://github.com/brianAray/2491-Java-Fullstack/blob/main/projects/capstone_project/README.md).
+- Foundation requirements: [Project 0: Console Banking Application](https://github.com/brianAray/2491-Java-Fullstack/blob/main/projects/project_0/README.md), reproduced below with the original stretch goals identified.
 - Backend source: [Project 1, David branch](https://github.com/d4hy/project_1/tree/bebca483001ddb031e46861c15d83d4f7231f60b), base commit `bebca483001ddb031e46861c15d83d4f7231f60b`.
 - This branch contains the integrated Spring Boot backend; Project 1's main branch still contains starter code. Git history is preserved.
 - See the [original Project 1 README](docs/PROJECT_1_README.md), [API guide](docs/API.md), tests, SQL scripts, and Postman collections for the inherited implementation.
@@ -17,6 +18,31 @@ The training repository specifies:
 - Deploy the frontend to an S3 bucket.
 - Dockerize the backend and deploy it to an EC2 instance.
 - Create a CI/CD Jenkins pipeline to automate deployment of the frontend and backend to the cloud.
+
+## Project 0 foundation requirements
+
+The original assignment uses Java 8 (or higher) to simulate simple banking transactions. Preserve these banking behaviors as the application develops into the full-stack capstone:
+
+- Maintain a three-tier structure: Controller, Service, and Repository.
+- Allow customers to register with a username and password and apply to open an account.
+  - Original stretch goal: support joint accounts shared with other users.
+- Allow customers with open accounts to withdraw, deposit, and transfer funds between accounts.
+  - Validate inputs, including rejecting negative amounts and overdrafts.
+- Allow employees to view customer account information, balances, and personal information.
+- Allow employees to approve or deny account applications.
+- Provide reasonable JUnit coverage for the service layer, aiming for 80%; TDD is encouraged.
+- Supply SQL scripts creating the tables needed to persist users and accounts.
+  - Sample data is encouraged for manual testing and presentations.
+  - Original stretch goal: invoke at least one stored procedure from the application.
+- Persist banking data in PostgreSQL on AWS RDS.
+
+### Original implementation constraints and progression
+
+Project 0 specifically required console interaction using `Scanner` in the Controller layer, JDBC for PostgreSQL/RDS access, and the DAO design pattern in the Repository layer. These are the original console assignment's constraints. Project 1 migrated the application to Spring Boot REST controllers and Spring Data JPA; the capstone adds the browser frontend and cloud deployment. Keep the banking behavior and layered architecture while using the later assignments' technology requirements. The inherited backend requires Java 17+, which satisfies Project 0's Java 8-or-higher requirement.
+
+Project 0's original presentation was 5 minutes of demonstration plus 5 minutes of questions, with no code walkthrough required. The capstone's presentation requirement below is 10 minutes of demonstration plus 5 minutes of questions.
+
+These requirements describe the expected scope; they are not a claim that every requirement has been independently reverified in this repository.
 
 ## Current status
 
@@ -36,7 +62,7 @@ Historical verification results in the inherited docs describe Project 1, not a 
 
 ## Run the inherited backend locally
 
-Requires JDK 17+, Maven, and PostgreSQL (local or RDS). The inherited Maven artifact remains named `project_1`; the repository is named `project_2`.
+Requires JDK 17+, Maven, and PostgreSQL (local or RDS). The inherited Maven artifact remains named `project_1`; the repository is named `capstone_project`.
 
 1. Copy `.env.example` to `.env` and fill in private database settings.
 2. Use an isolated Project 2 schema or database to avoid modifying Project 1 data. For example, create a `project_2` schema and set `currentSchema=project_2` in `DB_URL`. The inherited `create-project-1-schema.sql` creates `project_1`; do not use it unchanged for the new schema.
