@@ -1,76 +1,74 @@
-# Project 1: Spring Boot Banking App
+# Project 2: Capstone Fullstack Banking App
 
-## Current implementation
+Extend the Project 1 Spring Boot banking backend with a React or Angular frontend and automated AWS deployment.
 
-This repository starts from [Project 0](https://github.com/d4hy/project_0), preserving its Git history. The application now starts a Spring Boot REST server. Customer registration, admin-only employee registration, and staff customer-information views use Spring Data JPA, DTOs, existing password hashing, and EMPLOYEE/ADMIN authorization. Services inject `UserRepository` and `BankAccountRepository` directly, following controller â†’ service â†’ repository. Validation, permissions, transaction boundaries, and account locking belong to the services; there are no active DAO interfaces or adapters. Spring Boot configures the datasource from YAML. Alexander's account HTTP endpoints are integrated with flat response DTOs and local error handlers. Admins can manage all accounts and close zero-balance accounts through a PostgreSQL stored procedure. The closure migration and procedure are installed in the Project 1 RDS schema, and Spring Boot startup/JPA validation passed on 2026-12-03. Both Postman collections also passed against RDS: 59 requests and 132 assertions, including account closure. The requirements below describe the project scope.
+## Source and starting point
 
-- See [the two-person work plan](docs/TEAM_WORK_PLAN.md) for ownership, integration steps, and acceptance checks.
-- Follow the training repository's `examples/week_2/springdemo` patterns for REST controllers, services, JPA repositories/entities, and request/response DTOs. The work plan separates inherited features from migration work and new requirements.
-- See the [API guide](docs/API.md) for shared setup, separate Users and Bank Accounts sections, permissions, Postman collections, and verification results.
-- Use the [Project 1 presentation script](docs/PROJECT_1_PRESENTATION_SCRIPT.md) for the 10-minute Postman demonstration, with David presenting first.
-- The Maven artifact is named `project_1`; the packaged application is `target/project_1-1.0-SNAPSHOT.jar`.
-- Local credentials and build output are excluded. The Spring application reads `.env`, including quoted values; process environment settings take precedence. Reuse the RDS credentials with a separate `project_1` schema to preserve Project 0 data. Schema changes are manual; startup validates the schema.
+- Requirements: [Capstone Project: Fullstack Banking App](https://github.com/brianAray/2491-Java-Fullstack/blob/main/projects/capstone_project/README.md).
+- Backend source: [Project 1, David branch](https://github.com/d4hy/project_1/tree/bebca483001ddb031e46861c15d83d4f7231f60b), base commit `bebca483001ddb031e46861c15d83d4f7231f60b`.
+- This branch contains the integrated Spring Boot backend; Project 1's main branch still contains starter code. Git history is preserved.
+- See the [original Project 1 README](docs/PROJECT_1_README.md), [API guide](docs/API.md), tests, SQL scripts, and Postman collections for the inherited implementation.
 
-Configuration uses both files:
+## Capstone requirements
 
-- [`src/main/resources/application.yml`](src/main/resources/application.yml) defines Spring settings, defaults, and references such as `${DB_PASSWORD}`. This file belongs in Git.
-- `.env` in the project root supplies private values. Copy [`.env.example`](.env.example) to `.env` and fill in your credentials. Keep `.env` out of Git. Process environment variables take precedence over `.env`.
+The training repository specifies:
 
-Set shared defaults in YAML and credentials in `.env`; there is no need to duplicate credentials in YAML. Keep `currentSchema=project_1` in `DB_URL` to select Project 1's separate schema. The schema must exist before startup. Master ADMIN creation is disabled unless `BANK_BOOTSTRAP_ENABLED=true`.
+- Create a frontend for the Spring Boot Banking App using either React or Angular.
+- Deploy the frontend to an S3 bucket.
+- Dockerize the backend and deploy it to an EC2 instance.
+- Create a CI/CD Jenkins pipeline to automate deployment of the frontend and backend to the cloud.
 
-`BankConfiguration` reads `bank.bootstrap.enabled`, `bank.bootstrap.username`, and `bank.bootstrap.password` from YAML. The YAML placeholders use `BANK_BOOTSTRAP_ENABLED`, `MASTER_EMPLOYEE_USERNAME`, and `MASTER_EMPLOYEE_PASSWORD` from `.env` or the process environment. The existing variable names are retained, but the master account is now created as ADMIN. Bootstrap verifies an existing ADMIN without resetting its password; a username belonging to another role produces a conflict. Turn bootstrap off after provisioning.
+## Current status
 
-Requires JDK 17+ and Maven. After completing the database setup:
+This repository is the starting point for Project 2. It inherits Project 1's backend. The frontend, Docker configuration, Jenkins pipelines, and AWS deployments are still to be implemented.
+
+| Area | Starting state / remaining work |
+| --- | --- |
+| Backend | Spring Boot REST API with controllers, services, Spring Data JPA repositories, DTOs, password hashing, and role checks |
+| Banking features | Inherited customer registration, staff/admin operations, account applications, joint ownership, deposits, withdrawals, transfers, and account closure |
+| Tests and API examples | Inherited JUnit tests and Postman collections; see the API guide |
+| Frontend | Choose React or Angular and implement browser interactions with the API |
+| S3 | Build and deploy frontend assets |
+| Docker and EC2 | Containerize and deploy the backend |
+| Jenkins | Automate build, test, and deployment for both applications |
+
+Historical verification results in the inherited docs describe Project 1, not a completed Project 2 deployment.
+
+## Run the inherited backend locally
+
+Requires JDK 17+, Maven, and PostgreSQL (local or RDS). The inherited Maven artifact remains named `project_1`; the repository is named `project_2`.
+
+1. Copy `.env.example` to `.env` and fill in private database settings.
+2. Use an isolated Project 2 schema or database to avoid modifying Project 1 data. For example, create a `project_2` schema and set `currentSchema=project_2` in `DB_URL`. The inherited `create-project-1-schema.sql` creates `project_1`; do not use it unchanged for the new schema.
+3. Follow [database setup in the API guide](docs/API.md), substituting the new schema wherever Project 1 is named. Install required schema/procedure/migration scripts before startup; JPA validates rather than creates the schema.
+4. Build and run:
 
 ```powershell
 mvn verify
 java -jar target/project_1-1.0-SNAPSHOT.jar
 ```
 
-The backend's default base URL is **`http://localhost:8080`** (`http://127.0.0.1:8080` also points to this computer). Running `Main.main()` in IntelliJ or the JAR command above starts the same Spring Boot web server. Once startup succeeds, use these full URLs in Postman:
+The API defaults to `http://localhost:8080`. There is no frontend or homepage at `/` yet. Use endpoint paths from the API guide and Postman collections. Process environment variables override `.env`. Master ADMIN bootstrap is disabled by default; enable it only for provisioning and turn it off afterward.
 
-| Method | Full URL | Access |
-| --- | --- | --- |
-| POST | `http://localhost:8080/api/v1/customers` | Public customer registration |
-| POST | `http://localhost:8080/api/v1/employees` | ADMIN only |
-| GET | `http://localhost:8080/api/v1/customers` | EMPLOYEE or ADMIN |
-| GET | `http://localhost:8080/api/v1/customers/{customerId}` | EMPLOYEE or ADMIN; replace `{customerId}` with a returned customer ID |
+The server binds to `127.0.0.1` by default. Container deployment needs an explicit bind address and appropriate network configuration. Frontend origin/CORS and HTTPS configuration remain deployment work.
 
-This is a REST backend with no homepage at `/`; opening only `http://localhost:8080` can return 404 even while the server is running. Select the method and full endpoint URL in Postman. `SERVER_PORT` changes the port if configured. Tests use an isolated in-memory database and do not require `.env` or contact RDS.
+## Credentials and deployment configuration
 
-# Description
+- Keep `.env`, AWS credentials, database passwords, and private keys out of Git, frontend source/build output, Docker images, and logs.
+- `.env.example` contains placeholders. Application YAML references private configuration; do not replace references with real credentials.
+- Use EC2 IAM roles and managed Jenkins credentials for deployment access. Do not embed AWS access keys in a Jenkinsfile or browser application.
+- The browser calls the backend API and must not receive RDS credentials or AWS deployment credentials.
+- Demo banking logins in inherited presentation materials are test fixtures, not AWS/database credentials; do not reuse them for infrastructure.
 
-Using Spring Boot, create a REST Web App that simulates banking transactions. You are assigned to work in pairs during this project.
+## Suggested implementation order
 
-## Requirements
-
-- Build the application using Spring Boot
-- Ensure a 3 tier structure for the application (Controller, Service, and Repository)
-- All interaction by the user should be done through the controller via HTTP Requests, following REST constraints
-- Customers of the bank should be able to register with a username and password, and apply to open an account
-- Customers should be able to apply for joint accounts (share accounts with other users)
-- Once the account is open, customers should be able to withdraw, deposit, and transfer funds between accounts
-    - All basic validation should be done, such as preventing users from trying to input negative amounts, overdrawing from accounts, etc.
-- Employees of the bank should be able to view all of their customers' information. This includes:
-    - Account information
-    - Account balances
-    - Personal information
-- Employees should be able to approve/deny open applications for accounts
-- Bank admins should be able to view and edit all accounts. This includes:
-    - Approving/denying accounts
-    - Withdrawing, depositing, transferring from ALL accounts
-    - Cancelling accounts
-- Reasonable test coverage for the service layer is expected using JUnit
-    - TDD is encouraged
-    - Aim for 80% coverage for the service layer
-- API testing should be done through Postman
-- Create a SQL script that will create all tables necessary for the application to store bank users and account information
-    - Inserting sample data is also encouraged for manual testing/presentation purposes
-    - Stretch Goal: database includes at least 1 stored procedure that you invoke from the application
-- Have your bank application connect to the PostgreSQL AWS RDS using Spring JPA
-- The repository layer should use entities and DTOs to prevent circular dependencies with Spring JPA
+1. Verify the backend baseline and inherited API examples.
+2. Choose React or Angular and build customer, employee, and admin workflows.
+3. Add frontend tests and API integration configuration.
+4. Add and test a backend Dockerfile locally.
+5. Configure S3 frontend hosting, EC2 backend deployment, and RDS connectivity.
+6. Add Jenkins pipelines and demonstrate the deployed application.
 
 ## Presentation
 
-- You are given 10 minutes to present the application and 5 minutes for any questions, altogether, 15 minutes
-- You should not need to show any code during the presentation, it should just be the application running and you narrating over the features you have implemented
+Present the running application for **10 minutes**, followed by **5 minutes of questions** (15 minutes total). Demonstrate implemented features and narrate the experience; showing source code is not required.
