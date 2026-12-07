@@ -6,6 +6,7 @@ Extend the Project 1 Spring Boot banking backend with a React or Angular fronten
 
 - Requirements: [Capstone Project: Fullstack Banking App](https://github.com/brianAray/2491-Java-Fullstack/blob/main/projects/capstone_project/README.md).
 - Foundation requirements: [Project 0: Console Banking Application](https://github.com/brianAray/2491-Java-Fullstack/blob/main/projects/project_0/README.md), reproduced below with the original stretch goals identified.
+- Project 1 requirements: summarized separately below from the [original Project 1 README](docs/PROJECT_1_README.md).
 - Backend source: [Project 1, David branch](https://github.com/d4hy/project_1/tree/bebca483001ddb031e46861c15d83d4f7231f60b), base commit `bebca483001ddb031e46861c15d83d4f7231f60b`.
 - This branch contains the integrated Spring Boot backend; Project 1's main branch still contains starter code. Git history is preserved.
 - See the [original Project 1 README](docs/PROJECT_1_README.md), [API guide](docs/API.md), tests, SQL scripts, and Postman collections for the inherited implementation.
@@ -18,6 +19,28 @@ The training repository specifies:
 - Deploy the frontend to an S3 bucket.
 - Dockerize the backend and deploy it to an EC2 instance.
 - Create a CI/CD Jenkins pipeline to automate deployment of the frontend and backend to the cloud.
+
+## Project 1 backend requirements
+
+Project 1 is the Spring Boot REST banking application developed in pairs. These inherited backend requirements are separate from the capstone's frontend and deployment requirements above.
+
+- Build the application using Spring Boot with Controller, Service, and Repository layers.
+- Handle all user interaction through controller HTTP requests following REST constraints.
+- Allow customers to register with a username and password and apply for personal or joint accounts.
+- Allow customers with open accounts to withdraw, deposit, and transfer funds between accounts.
+  - Validate inputs, including rejecting negative amounts and overdrafts.
+- Allow employees to view customer account information, balances, and personal information.
+- Allow employees to approve or deny account applications.
+- Allow bank admins to view and edit all accounts, approve or deny applications, withdraw, deposit, transfer funds from all accounts, and cancel accounts.
+- Provide reasonable JUnit coverage for the service layer, aiming for 80%; TDD is encouraged.
+- Test the API through Postman.
+- Supply SQL scripts creating the tables needed to persist users and accounts.
+  - Sample data is encouraged for manual testing and presentations.
+  - Original stretch goal: invoke at least one stored procedure from the application.
+- Connect to PostgreSQL on AWS RDS using Spring Data JPA.
+- Use entities and DTOs in the repository/persistence design to prevent circular dependencies with Spring JPA.
+
+Project 1's presentation requires 10 minutes of demonstrating the running application and 5 minutes of questions, with no code walkthrough required. See the [original Project 1 README](docs/PROJECT_1_README.md) for the full assignment and historical implementation notes. These requirements describe scope, not a new verification of the implementation.
 
 ## Project 0 foundation requirements
 
