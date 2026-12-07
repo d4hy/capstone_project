@@ -45,3 +45,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Frontend dependencies and output ###
+node_modules/
+/code/frontend/dist/
+/code/frontend/build/

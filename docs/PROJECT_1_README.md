@@ -1,5 +1,7 @@
 # Project 1: Spring Boot Banking App
 
+Historical Project 1 documentation: the capstone now keeps backend files under `code/backend/`. Paths and root-directory commands below describe the original layout; see the [current setup instructions](../README.md#run-the-inherited-backend-locally).
+
 ## Current implementation
 
 This repository starts from [Project 0](https://github.com/d4hy/project_0), preserving its Git history. The application now starts a Spring Boot REST server. Customer registration, admin-only employee registration, and staff customer-information views use Spring Data JPA, DTOs, existing password hashing, and EMPLOYEE/ADMIN authorization. Services inject `UserRepository` and `BankAccountRepository` directly, following controller â†’ service â†’ repository. Validation, permissions, transaction boundaries, and account locking belong to the services; there are no active DAO interfaces or adapters. Spring Boot configures the datasource from YAML. Alexander's account HTTP endpoints are integrated with flat response DTOs and local error handlers. Admins can manage all accounts and close zero-balance accounts through a PostgreSQL stored procedure. The closure migration and procedure are installed in the Project 1 RDS schema, and Spring Boot startup/JPA validation passed on 2026-12-03. Both Postman collections also passed against RDS: 59 requests and 132 assertions, including account closure. The requirements below describe the project scope.

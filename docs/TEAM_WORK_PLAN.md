@@ -1,10 +1,17 @@
 # Capstone Project: Team work plan
 
-Follow the capstone requirements in the [README](../README.md). Extend the inherited Spring Boot banking app with a React or Angular frontend, S3 frontend hosting, a Docker backend on EC2, and Jenkins deployment for both applications.
+Follow the capstone requirements in the [README](../README.md). Extend the inherited Spring Boot banking app with a React frontend, S3 frontend hosting, a Docker backend on EC2, and Jenkins deployment for both applications.
 
 David, Juan, and Stephen each own a banking feature through the frontend, controller, service, repository/database, tests, and deployed application. Everyone also implements and reviews part of the cloud deployment.
 
 Checked items identify inherited functionality present in the backend source. Unchecked items describe capstone implementation, team learning, browser integration, or deployment verification still to do. Historical test results are described in the [API guide](API.md). Source inspection for this plan does not establish a fresh test run or a working capstone deployment.
+
+## Code layout
+
+- Put Spring Boot controllers, services, repositories, DTOs, resources, and tests in `code/backend/`, which contains `pom.xml` and `src/`.
+- Put the React application in `code/frontend/`.
+- Keep shared documentation and Postman collections in `docs/`.
+- Run Maven and the backend from `code/backend/`; copy `code/backend/.env.example` to `code/backend/.env` for local settings.
 
 ## David
 
@@ -20,6 +27,7 @@ Own customer and employee registration, browser sign-in, authenticated user iden
 
 ### Frontend
 
+- [ ] **In progress** — David is setting up the React project in `code/frontend/` and installing shadcn/ui and the other frontend dependencies.
 - [ ] Build the customer registration form with username, password, first name, last name, and email matching `CreateUserRequest`.
 - [ ] Build the admin-only employee registration screen using shared registration fields and validation. Give Stephen its route/component so the admin dashboard can link to it.
 - [ ] Show validation errors, duplicate-username messages, failed-request feedback, and loading/submission state.
@@ -167,7 +175,7 @@ Own employee/admin account views, application decisions, account editing/closure
 
 ## Together
 
-- [ ] Choose React or Angular, agree on the frontend layout, and have everyone run the frontend and inherited backend locally.
+- [ ] Review the React project layout and have everyone run the frontend and inherited backend locally.
 - [ ] Walk through controllers, services, repositories, DTOs, authentication, SQL scripts, and tests together.
 - [ ] Confirm minimum screens and shared API contracts, including current-user identity, query parameters, roles, ownership, and Problem Details errors.
 - [ ] Agree on routing, reusable form/table components, loading/error feedback, API configuration, and frontend test tooling.
@@ -184,10 +192,10 @@ Own employee/admin account views, application decisions, account editing/closure
 
 ## Next steps
 
-1. Together, select the frontend framework, run the backend baseline, and confirm the capstone schema and shared API contract.
+1. David sets up React, shadcn/ui, and the frontend dependencies. Together, run the backend baseline and confirm the capstone schema and shared API contract.
 2. David implements registration/sign-in/current-user integration. Juan builds customer account application/listing. Stephen builds pending applications and approval/denial.
 3. Integrate one complete flow early: register, sign in, apply, approve as an employee, then deposit and view the updated customer balance.
-4. David completes employee registration and its permissions/persistence checks. Juan completes joint ownership and shared customer/admin transaction components. Stephen completes staff/admin account views, required account editing, and closure. Integrate the shared components and dashboard entry points with feature-specific frontend/API/persistence checks.
+4. David completes employee registration and its permissions/persistence checks. Juan completes joint ownership and shared customer/admin transaction components. Stephen completes staff/admin account views, required account editing, and closure. Integrate the shared components and dashboard entry points with feature-specific code/frontend/API/persistence checks.
 5. Rotate through Docker/EC2, S3, and Jenkins using the table below and verify each person's feature in the deployed application.
 6. Run the combined regression flow and rehearse roughly three minutes per person with one minute of buffer. Each person demonstrates their feature and explains its frontend, backend, persistence, tests, and cloud integration.
 

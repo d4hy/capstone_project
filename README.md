@@ -1,6 +1,6 @@
 # Capstone Project: Fullstack Banking App
 
-Extend the Project 1 Spring Boot banking backend with a React or Angular frontend and automated AWS deployment.
+Extend the Project 1 Spring Boot banking backend with a React frontend and automated AWS deployment.
 
 ## Source and starting point
 
@@ -69,35 +69,56 @@ These requirements describe the expected scope; they are not a claim that every 
 
 ## Current status
 
-This repository is the starting point for Project 2. It inherits Project 1's backend. The frontend, Docker configuration, Jenkins pipelines, and AWS deployments are still to be implemented.
+This repository inherits Project 1's backend and includes a React starter. Banking screens, API integration, Docker configuration, Jenkins pipelines, and AWS deployments are still to be implemented.
 
 | Area | Starting state / remaining work |
 | --- | --- |
 | Backend | Spring Boot REST API with controllers, services, Spring Data JPA repositories, DTOs, password hashing, and role checks |
 | Banking features | Inherited customer registration, staff/admin operations, account applications, joint ownership, deposits, withdrawals, transfers, and account closure |
 | Tests and API examples | Inherited JUnit tests and Postman collections; see the API guide |
-| Frontend | Choose React or Angular and implement browser interactions with the API |
+| Frontend | React, TypeScript, and Vite starter in place. shadcn/ui setup and banking workflows remain. |
 | S3 | Build and deploy frontend assets |
 | Docker and EC2 | Containerize and deploy the backend |
 | Jenkins | Automate build, test, and deployment for both applications |
 
 Historical verification results in the inherited docs describe Project 1, not a completed Project 2 deployment.
 
+## Repository layout
+
+- `code/backend/`: Spring Boot source, tests, Maven build, and environment configuration template.
+- `code/frontend/`: React frontend with TypeScript and Vite.
+- `docs/`: shared API documentation, team work plan, and Postman collections.
+
+## Run the frontend locally
+
+With Node.js and npm installed, run these commands from the repository root:
+
+```powershell
+cd code/frontend
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The starter runs on its own while the banking screens and API integration are under development. Use `npm run lint` and `npm run build` to check frontend changes.
+
 ## Run the inherited backend locally
 
 Requires JDK 17+, Maven, and PostgreSQL (local or RDS). The inherited Maven artifact remains named `project_1`; the repository is named `capstone_project`.
 
-1. Copy `.env.example` to `.env` and fill in private database settings.
+1. Copy `code/backend/.env.example` to `code/backend/.env` and fill in private database settings.
 2. Use an isolated Project 2 schema or database to avoid modifying Project 1 data. For example, create a `project_2` schema and set `currentSchema=project_2` in `DB_URL`. The inherited `create-project-1-schema.sql` creates `project_1`; do not use it unchanged for the new schema.
 3. Follow [database setup in the API guide](docs/API.md), substituting the new schema wherever Project 1 is named. Install required schema/procedure/migration scripts before startup; JPA validates rather than creates the schema.
 4. Build and run:
 
 ```powershell
+cd code/backend
 mvn verify
 java -jar target/project_1-1.0-SNAPSHOT.jar
 ```
 
-The API defaults to `http://localhost:8080`. There is no frontend or homepage at `/` yet. Use endpoint paths from the API guide and Postman collections. Process environment variables override `.env`. Master ADMIN bootstrap is disabled by default; enable it only for provisioning and turn it off afterward.
+Run the backend with `code/backend/` as the working directory so it can load `code/backend/.env`. In IntelliJ, import `code/backend/pom.xml` as a Maven project and set the run configuration working directory to `code/backend/`.
+
+The API defaults to `http://localhost:8080`. Use the endpoint paths from the API guide and Postman collections. The React starter runs separately through Vite. Process environment variables override `.env`. Master ADMIN bootstrap is disabled by default; enable it only for provisioning and turn it off afterward.
 
 The server binds to `127.0.0.1` by default. Container deployment needs an explicit bind address and appropriate network configuration. Frontend origin/CORS and HTTPS configuration remain deployment work.
 
@@ -112,7 +133,7 @@ The server binds to `127.0.0.1` by default. Container deployment needs an explic
 ## Suggested implementation order
 
 1. Verify the backend baseline and inherited API examples.
-2. Choose React or Angular and build customer, employee, and admin workflows.
+2. Finish the React setup and build customer, employee, and admin workflows.
 3. Add frontend tests and API integration configuration.
 4. Add and test a backend Dockerfile locally.
 5. Configure S3 frontend hosting, EC2 backend deployment, and RDS connectivity.

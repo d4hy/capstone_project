@@ -1,6 +1,6 @@
 # Banking database ERD
 
-This diagram shows the tables in [schema.sql](../src/main/resources/db/schema.sql)
+This diagram shows the tables in [schema.sql](../code/backend/src/main/resources/db/schema.sql)
 and the application's rule that every account has at least one ownership record.
 All columns are required (`NOT NULL`). `PK` means primary key, `FK` means foreign key,
 and `UK` means unique key. Column sizes and allowed values appear in the field notes.
@@ -9,8 +9,8 @@ The Java classes in `org.example.entity` represent the database records:
 
 | Java type | Database mapping |
 |---|---|
-| [`UserEntity`](../src/main/java/org/example/entity/UserEntity.java) | A row in `bank_users`, for a customer, employee, or admin |
-| [`BankAccountEntity`](../src/main/java/org/example/entity/BankAccountEntity.java) | A row in `bank_accounts`, including its applicant, balance, and status |
+| [`UserEntity`](../code/backend/src/main/java/org/example/entity/UserEntity.java) | A row in `bank_users`, for a customer, employee, or admin |
+| [`BankAccountEntity`](../code/backend/src/main/java/org/example/entity/BankAccountEntity.java) | A row in `bank_accounts`, including its applicant, balance, and status |
 | `Role` | Enum matching the values in `bank_users.role` |
 | `AccountStatus` | Enum matching the values in `bank_accounts.status` |
 

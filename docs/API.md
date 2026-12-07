@@ -15,20 +15,20 @@ The same RDS instance, database, username, and password can be reused from Proje
 
 In DBeaver or another PostgreSQL SQL client, connect to your existing database and:
 
-1. Run [create-project-1-schema.sql](../src/main/resources/db/create-project-1-schema.sql). Your database login needs permission to create schemas.
+1. Run [create-project-1-schema.sql](../code/backend/src/main/resources/db/create-project-1-schema.sql). Your database login needs permission to create schemas.
 2. Set the connection's active schema to `project_1`, or execute `SET search_path TO project_1;` in the same SQL session.
-3. Run [schema.sql](../src/main/resources/db/schema.sql) in that schema. It creates the user, account, and ownership tables without removing existing data.
-4. When upgrading existing tables, run [001_add_admin_role.sql](../src/main/resources/db/migrations/001_add_admin_role.sql) if ADMIN is not yet allowed, and [002_add_closed_accounts.sql](../src/main/resources/db/migrations/002_add_closed_accounts.sql) to allow CLOSED accounts. `CREATE TABLE IF NOT EXISTS` alone does not update existing constraints.
-5. Install [account-procedures.sql](../src/main/resources/db/account-procedures.sql) in the same schema. Admin closure invokes this procedure; see [account closure and stored procedure](#account-closure-and-stored-procedure). The closure migration and procedure were installed in the Project 1 RDS schema on 2026-12-03; Spring Boot startup/JPA validation passed with bootstrap disabled.
+3. Run [schema.sql](../code/backend/src/main/resources/db/schema.sql) in that schema. It creates the user, account, and ownership tables without removing existing data.
+4. When upgrading existing tables, run [001_add_admin_role.sql](../code/backend/src/main/resources/db/migrations/001_add_admin_role.sql) if ADMIN is not yet allowed, and [002_add_closed_accounts.sql](../code/backend/src/main/resources/db/migrations/002_add_closed_accounts.sql) to allow CLOSED accounts. `CREATE TABLE IF NOT EXISTS` alone does not update existing constraints.
+5. Install [account-procedures.sql](../code/backend/src/main/resources/db/account-procedures.sql) in the same schema. Admin closure invokes this procedure; see [account closure and stored procedure](#account-closure-and-stored-procedure). The closure migration and procedure were installed in the Project 1 RDS schema on 2026-12-03; Spring Boot startup/JPA validation passed with bootstrap disabled.
 6. For the master ADMIN in the new schema, set `BANK_BOOTSTRAP_ENABLED=true` in your private `.env` and supply `MASTER_EMPLOYEE_USERNAME` and `MASTER_EMPLOYEE_PASSWORD`. The variable names are retained for compatibility; the created role is ADMIN. After provisioning, turn the flag off. An existing ADMIN must have matching credentials; an existing EMPLOYEE or CUSTOMER with that username produces a conflict rather than being promoted. Bootstrap is off by default.
 
-The URL format is `jdbc:postgresql://your-endpoint:5432/your_database?sslmode=require&currentSchema=project_1`. The schema must exist before startup. `src/main/resources/application.yml` references `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, preserving the Project 0 variable names. Keep shared settings and defaults in YAML and private values in `.env`. Quoted `.env` values are supported; process environment values override `.env`. No credentials belong in Git or the Postman collection.
+The URL format is `jdbc:postgresql://your-endpoint:5432/your_database?sslmode=require&currentSchema=project_1`. The schema must exist before startup. `code/backend/src/main/resources/application.yml` references `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, preserving the Project 0 variable names. Keep shared settings and defaults in YAML and private values in `.env`. Quoted `.env` values are supported; process environment values override `.env`. No credentials belong in Git or the Postman collection.
 
 Startup uses Hibernate `ddl-auto: validate` and disables automatic SQL initialization. It does not create or migrate tables. The Project 1 RDS schema contains all three tables, the ADMIN role constraint, the CLOSED status constraint, and the closure procedure. The migration and procedure were installed on 2026-12-03, and Spring Boot startup/JPA validation passed with bootstrap disabled.
 
 ### Build and run
 
-Use JDK 17+ and Maven. Run from the project root so the application can find `.env`:
+Use JDK 17+ and Maven. Run from `code/backend/` so the application can find `code/backend/.env` (copy `code/backend/.env.example` first):
 
 ```powershell
 mvn verify
@@ -164,11 +164,11 @@ return 400 (Bad Request). Closure's admin restriction returns 403 (Forbidden). U
 Run these scripts manually in the intended PostgreSQL Project 1 schema before using closure:
 
 1. Set the active schema with `SET search_path TO project_1;`. For a fresh database, first run
-   [schema.sql](../src/main/resources/db/schema.sql) there.
-2. For existing account tables, run [002_add_closed_accounts.sql](../src/main/resources/db/migrations/002_add_closed_accounts.sql).
+   [schema.sql](../code/backend/src/main/resources/db/schema.sql) there.
+2. For existing account tables, run [002_add_closed_accounts.sql](../code/backend/src/main/resources/db/migrations/002_add_closed_accounts.sql).
    It replaces the status constraint and renames any existing `CANCELLED` values to `CLOSED`
    without deleting any records. The existing zero-balance constraint also applies to closed accounts. It is safe to rerun.
-3. Run [account-procedures.sql](../src/main/resources/db/account-procedures.sql) in the same schema.
+3. Run [account-procedures.sql](../code/backend/src/main/resources/db/account-procedures.sql) in the same schema.
    It creates or replaces `close_bank_account(BIGINT)` without changing account data.
 
 The application invokes the procedure from `BankingService.closeAccount()` through
