@@ -4,15 +4,24 @@ Follow the capstone requirements in the [README](../README.md). Extend the inher
 
 David, Juan, and Stephen each own a banking feature through the frontend, controller, service, repository/database, tests, and deployed application. Everyone also implements and reviews part of the cloud deployment.
 
-Unchecked items are planned capstone work. Check an item after its implementation or review has been verified. The existing backend and historical Project 1 verification results are described in the [API guide](API.md). Each feature owner should review and extend that implementation as needed for browser integration.
+Checked items identify inherited functionality present in the backend source. Unchecked items describe capstone implementation, team learning, browser integration, or deployment verification still to do. Historical test results are described in the [API guide](API.md). Source inspection for this plan does not establish a fresh test run or a working capstone deployment.
 
 ## David
 
-Own registration, browser sign-in, authenticated user identity, and shared access handling. Coordinate user/authentication changes with Stephen's staff features.
+Own customer and employee registration, browser sign-in, authenticated user identity, and shared access handling. Coordinate the employee-registration entry point with Stephen's admin dashboard.
+
+### Already implemented in the inherited backend
+
+- [x] Public `POST /api/v1/customers` registration with input validation, username normalization, password hashing, and duplicate handling.
+- [x] Safe user DTOs excluding passwords, hashes, and entity relationships.
+- [x] Public registration assigns CUSTOMER and protected requests authenticate through the existing HTTP Basic implementation.
+- [x] ADMIN-only `POST /api/v1/employees` registration with fixed EMPLOYEE assignment and safe user responses.
+- [x] User JPA persistence, unique usernames, role constraints, and opt-in ADMIN bootstrap support.
 
 ### Frontend
 
 - [ ] Build the customer registration form with username, password, first name, last name, and email matching `CreateUserRequest`.
+- [ ] Build the admin-only employee registration screen using shared registration fields and validation. Give Stephen its route/component so the admin dashboard can link to it.
 - [ ] Show validation errors, duplicate-username messages, failed-request feedback, and loading/submission state.
 - [ ] Build sign-in/sign-out behavior for CUSTOMER, EMPLOYEE, and ADMIN. Clear authenticated frontend state on sign-out.
 - [ ] Implement shared authentication state and role-aware navigation to each dashboard.
@@ -23,20 +32,23 @@ Own registration, browser sign-in, authenticated user identity, and shared acces
 
 ### Backend and database
 
-- [ ] Review and integrate `POST /api/v1/customers`, including validation, username normalization, password hashing, duplicate handling, and safe user DTOs.
+- [ ] Connect the new registration screen to the existing `POST /api/v1/customers` endpoint. Display its 201 response and documented validation/duplicate errors and complete registration against the capstone schema.
+- [ ] Connect employee registration to the existing `POST /api/v1/employees` endpoint. Verify fixed EMPLOYEE assignment, duplicate/validation errors, safe responses, and rejection of CUSTOMER/EMPLOYEE callers.
+- [ ] Provision capstone EMPLOYEE/ADMIN demo users through protected registration/bootstrap paths and verify bootstrap is disabled for normal deployed startup. Share the demo roles and setup procedure with Stephen.
 - [ ] Add an authenticated current-user endpoint, proposed as `GET /api/v1/me`, returning the caller's safe user DTO and role. Agree on the contract before the other dashboards integrate it.
 - [ ] Use that endpoint to validate browser sign-in for all three roles. The inherited API verifies HTTP Basic credentials on each request and currently has no login endpoint or session.
-- [ ] Verify authentication failures and ensure successful responses exclude passwords, hashes, and entity relationships.
-- [ ] Review `UserController`, `UserService`, `AuthService`, `BasicAuthentication`, `UserRepository`, user mappings, role constraints, and unique usernames.
+- [ ] Make the new current-user endpoint follow the existing safe DTO and authentication/error patterns and verify those responses through the browser.
+- [ ] Trace a registration request through `UserController`, `UserService`, `AuthService`, and `UserRepository` with the team so everyone understands the inherited implementation before integrating it.
 - [ ] Verify registration and authenticated identity against the isolated capstone PostgreSQL database/schema, including persistence after restart.
 - [ ] Configure agreed frontend origins and preflight handling and verify allowed/rejected origins and deployed authenticated requests.
-- [ ] Document registration, current-user identity, authentication, and error contracts in the API guide.
+- [ ] Extend the existing API guide with the new current-user endpoint, browser authentication behavior, and capstone configuration.
 
 ### Tests and integration
 
 - [ ] Add frontend checks for registration, invalid input, duplicate usernames, invalid sign-in, role routing, and sign-out.
+- [ ] Test employee registration from the admin dashboard through persistence in the capstone schema, including denied access for customers and employees.
 - [ ] Test the current-user endpoint with CUSTOMER, EMPLOYEE, ADMIN, missing credentials, and incorrect credentials.
-- [ ] Verify safe responses and prevention of public EMPLOYEE/ADMIN assignment.
+- [ ] Run the existing safe-response and public-role-assignment regression checks alongside the new browser/current-user tests.
 - [ ] Run the browser registration/sign-in flow against the actual backend and capstone database.
 - [ ] Review Juan's use of authenticated ownership and Stephen's staff permission checks.
 
@@ -50,14 +62,22 @@ Own registration, browser sign-in, authenticated user identity, and shared acces
 
 ## Juan
 
-Own customer account applications and transactions across the browser, banking API, persistence, and tests. Coordinate shared account-controller/service/repository changes with Stephen.
+Own customer account applications and reusable customer/admin transaction components across the browser, banking API, persistence, and tests. Coordinate their placement in Stephen's admin dashboard and shared account-controller/service/repository changes.
+
+### Already implemented in the inherited backend
+
+- [x] Personal/joint applications, owned-account listing, details and owner lookup, deposits, withdrawals, and transfers.
+- [x] Ownership, approved-account, amount/precision, overdraft, balance-limit, and closed-account checks.
+- [x] Account and joint-owner JPA persistence with service transaction boundaries, refreshes, and ordered row locks.
+- [x] Existing transaction, rollback, joint-ownership, and concurrency test implementations.
 
 ### Frontend
 
 - [ ] Build the customer dashboard showing owned accounts, balances, and PENDING, APPROVED, DENIED, and CLOSED statuses.
 - [ ] Build personal-account and joint-account application forms, including the joint owner's username.
 - [ ] Display owners through the owner lookup route. The account DTO's `userId` identifies the original applicant rather than every joint owner.
-- [ ] Build deposit, withdrawal, and transfer forms with account selection, positive amounts, and two-decimal validation.
+- [ ] Build reusable deposit, withdrawal, and transfer components for customer and admin screens, with account selection, positive amounts, and two-decimal validation.
+- [ ] Integrate the components into the customer dashboard and provide Stephen the component inputs/callbacks for the admin dashboard. Support customer-owned account selection and admin all-account selection using backend-authorized results.
 - [ ] Show transaction success/errors and refresh balances/statuses after successful operations.
 - [ ] Handle transfer's empty response body without attempting to parse it as account JSON.
 - [ ] Prevent duplicate submissions while requests are pending. For an uncertain money-operation response, refresh account details before offering a retry.
@@ -66,18 +86,20 @@ Own customer account applications and transactions across the browser, banking A
 
 ### Backend and database
 
-- [ ] Review and integrate existing application, joint-application, account-list/details, owner lookup, deposit, withdrawal, and transfer routes.
+- [ ] Connect customer application/account screens and shared customer/admin transaction components to the existing API routes and verify their results in the capstone schema.
 - [ ] Preserve documented query parameters for `amount`, `toAccountId`, and `jointOwnerUsername` unless the team agrees on an API change.
-- [ ] Review `BankingController`, `BankingService`, `AccountResponse`, `BankAccountEntity`, and `BankAccountRepository`.
-- [ ] Verify joint ownership in `bank_accounts` and `bank_account_owners`, including both owners reading and transacting on approved shared accounts.
-- [ ] Verify approved-account and ownership checks, positive amounts, precision, overdraft prevention, balance limits, and closed-account rejection.
+- [ ] Trace an application and transfer through `BankingController`, `BankingService`, `AccountResponse`, and account persistence with the team before connecting their screens.
+- [ ] Run the new joint-account browser workflow with both owners against `bank_accounts` and `bank_account_owners` in the capstone schema.
+- [ ] Exercise the existing account/amount/ownership restrictions through the new customer forms and display their backend errors correctly.
+- [ ] Connect admin transaction components to the existing all-account API behavior. Verify ADMIN access independently of ownership while preserving status, amount, precision, overdraft, and balance-limit checks.
 - [ ] Preserve transaction boundaries, account refreshes, and consistent row-lock order. Verify a failed transfer leaves both balances consistent.
 - [ ] Prepare customer/joint-account demo fixtures in the isolated capstone schema and document rehearsal/reset steps.
-- [ ] Implement required customer integration fixes with Stephen reviewing overlapping account files and update the API guide.
+- [ ] Fix any customer API gaps discovered during browser integration, with Stephen reviewing overlapping account files. Document each actual contract change in the API guide.
 
 ### Tests and integration
 
 - [ ] Test application forms, joint-owner validation, status display, deposits, withdrawals, and transfers through the frontend.
+- [ ] Test the shared transaction components in both customer and admin contexts, including EMPLOYEE rejection and attempts to use the UI outside the caller's permissions.
 - [ ] Verify invalid amounts, insufficient funds, unauthorized account access, pending-account transactions, and closed-account transfers through the API.
 - [ ] Run existing transaction, rollback, joint-ownership, and concurrency tests when changing banking/persistence logic.
 - [ ] Verify that employee approval through Stephen's screen makes the account usable after customer refresh.
@@ -95,14 +117,21 @@ Own customer account applications and transactions across the browser, banking A
 
 ## Stephen
 
-Own employee/admin workflows across the browser, staff APIs, account lifecycle rules, persistence, and tests. Coordinate shared account changes with Juan and user/authentication changes with David.
+Own employee/admin account views, application decisions, account editing/closure, and Jenkins. Coordinate shared account changes and transaction components with Juan and the employee-registration entry point with David.
+
+### Already implemented in the inherited backend
+
+- [x] Staff customer list/details, customer-account lookup, pending applications, and approval/denial endpoints.
+- [x] ADMIN all-account reads and zero-balance closure with role checks. David owns employee-registration integration and Juan owns shared admin transaction integration.
+- [x] Retained CLOSED status and ownership history with transactional `close_bank_account` procedure integration and migration scripts.
+- [x] Existing staff/admin, closure, migration, and PostgreSQL procedure test implementations.
 
 ### Frontend
 
 - [ ] Build the employee dashboard with pending applications, customer lookup, personal information, and customer accounts/balances.
 - [ ] Build approval/denial controls with confirmation and updated status after completion.
-- [ ] Build admin account-list/details screens, including owners and permitted deposit, withdrawal, and transfer operations.
-- [ ] Build the admin-only employee registration form using `POST /api/v1/employees` and shared authentication/form patterns.
+- [ ] Build admin account-list/details screens with owner information and integrate Juan's shared transaction components. Pass the selected account and refresh the dashboard through the agreed callbacks.
+- [ ] Add the admin dashboard entry point for David's employee-registration screen and verify the handoff in the combined admin workflow.
 - [ ] Build zero-balance closure with confirmation, validation feedback, and retained CLOSED status/history in account views.
 - [ ] Handle authentication failures, forbidden actions, empty application queues, missing records, stale results, and backend errors.
 - [ ] Show actions according to the authenticated role and verify restrictions through direct API requests.
@@ -110,19 +139,17 @@ Own employee/admin workflows across the browser, staff APIs, account lifecycle r
 
 ### Backend and database
 
-- [ ] Review and integrate customer list/details, customer-account lookup, pending applications, approval/denial, admin transactions, and closure.
-- [ ] Verify EMPLOYEE read/review permissions and ADMIN employee-registration, all-account transaction, and closure permissions.
-- [ ] Verify admin transactions retain amount, approval-status, overdraft, and balance-limit checks.
-- [ ] Review the CLOSED constraint, closure migration, and `close_bank_account` stored procedure in the isolated capstone schema.
-- [ ] Verify closure retains user/account/ownership history, rejects nonzero balances, and prevents later transactions or reopening.
+- [ ] Connect staff customer list/details, account lookup, application review, and closure screens to their existing endpoints. Use David's registration integration and Juan's transaction integration from the admin dashboard.
+- [ ] Exercise existing EMPLOYEE/ADMIN permissions through the new staff screens and show their allowed/forbidden responses correctly.
+- [ ] Install the existing CLOSED constraint/migration and `close_bank_account` procedure in the capstone schema and verify the deployed application can invoke it.
+- [ ] Run the new browser closure flow against the capstone schema and verify retained history, nonzero-balance rejection, and later transaction/reopening rejection.
 - [ ] Preserve procedure transaction participation, locking, and account refresh behavior.
-- [ ] Provision capstone EMPLOYEE/ADMIN demo users with David through protected registration/bootstrap paths and verify bootstrap is disabled for normal deployed startup.
-- [ ] Coordinate account-edit and staff-response changes with Juan and update their documented API contracts.
+- [ ] Implement any account-edit gap confirmed against the inherited requirement and any staff API gap discovered during frontend integration. Coordinate with Juan and document actual contract changes.
 
 ### Tests and integration
 
-- [ ] Add frontend checks for customer lookup, application review, employee creation, account editing if required, and closure.
-- [ ] Test CUSTOMER access to staff routes and EMPLOYEE attempts to create staff, transact, or close accounts.
+- [ ] Add frontend checks for customer lookup, application review, account editing if required, closure, and dashboard links to the shared registration/transaction features.
+- [ ] Test CUSTOMER access to staff views/review routes and EMPLOYEE attempts to edit or close accounts. Review David's employee-registration and Juan's admin-transaction permission tests during integration.
 - [ ] Verify stale application decisions, repeat decisions, nonzero-balance closure, and closed-account transaction failures through the API.
 - [ ] Run existing staff/admin, closure, migration, and real PostgreSQL procedure tests when changing those areas.
 - [ ] Complete the application-to-approval-to-transaction flow with Juan and verify each dashboard reflects the same persisted data.
@@ -160,7 +187,7 @@ Own employee/admin workflows across the browser, staff APIs, account lifecycle r
 1. Together, select the frontend framework, run the backend baseline, and confirm the capstone schema and shared API contract.
 2. David implements registration/sign-in/current-user integration. Juan builds customer account application/listing. Stephen builds pending applications and approval/denial.
 3. Integrate one complete flow early: register, sign in, apply, approve as an employee, then deposit and view the updated customer balance.
-4. Complete joint ownership, transfers, staff/admin screens, required account editing, and closure in parallel, with feature-specific frontend/API/persistence checks.
+4. David completes employee registration and its permissions/persistence checks. Juan completes joint ownership and shared customer/admin transaction components. Stephen completes staff/admin account views, required account editing, and closure. Integrate the shared components and dashboard entry points with feature-specific frontend/API/persistence checks.
 5. Rotate through Docker/EC2, S3, and Jenkins using the table below and verify each person's feature in the deployed application.
 6. Run the combined regression flow and rehearse roughly three minutes per person with one minute of buffer. Each person demonstrates their feature and explains its frontend, backend, persistence, tests, and cloud integration.
 
