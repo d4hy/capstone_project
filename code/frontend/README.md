@@ -1,75 +1,40 @@
-# React + TypeScript + Vite
+﻿# Banking app frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The capstone frontend uses React, TypeScript, Vite, Tailwind CSS v4, and shadcn/ui. The current page is a starter that runs without the Spring Boot API.
 
-Currently, two official plugins are available:
+**[components.json](components.json) is the project’s shadcn CLI configuration file.** When you run `npx shadcn add input`, the CLI reads it to choose the component style (`radix-nova`), generate TypeScript, and resolve the `@/components/ui` alias to `src/components/ui/`. The generated component is a source file you can edit. Its shared Tailwind theme values come from [`src/index.css`](src/index.css).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run locally
 
-## React Compiler
+Use Node.js 24 and npm. From the repository root, run:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+cd code/frontend
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open the URL printed by Vite. The counter uses the shared shadcn/ui button.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Work with styles and components
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Use Tailwind utility classes in React components. Shared theme tokens live in [src/index.css](src/index.css).
+- Import shared UI components from `@/components/ui`. The `@/` alias points to `src/`.
+- Run the component generator from `code/frontend/`. For example, add a text input when a form needs it:
 
+```powershell
+npx shadcn add input
 ```
+
+Review and commit generated component files along with any dependency updates.
+
+## Verify changes
+
+```powershell
+npm run lint
+npm run build
+```
+
+Vite writes the production build to `dist/`. Run `npm run preview` after building to serve it locally.
+
+For backend setup and API contracts, see the [project README](../../README.md) and [API guide](../../docs/API.md).

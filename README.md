@@ -76,7 +76,7 @@ This repository inherits Project 1's backend and includes a React starter. Banki
 | Backend | Spring Boot REST API with controllers, services, Spring Data JPA repositories, DTOs, password hashing, and role checks |
 | Banking features | Inherited customer registration, staff/admin operations, account applications, joint ownership, deposits, withdrawals, transfers, and account closure |
 | Tests and API examples | Inherited JUnit tests and Postman collections; see the API guide |
-| Frontend | React, TypeScript, and Vite starter in place. shadcn/ui setup and banking workflows remain. |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, and shadcn/ui are configured. Banking workflows remain. |
 | S3 | Build and deploy frontend assets |
 | Docker and EC2 | Containerize and deploy the backend |
 | Jenkins | Automate build, test, and deployment for both applications |
@@ -100,6 +100,8 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. The starter runs on its own while the banking screens and API integration are under development. Use `npm run lint` and `npm run build` to check frontend changes.
+
+See the [frontend README](code/frontend/README.md) for Tailwind and shadcn/ui usage.
 
 ## Run the inherited backend locally
 
