@@ -1,36 +1,11 @@
-import { useEffect, useState } from 'react'
 import { Landmark, Moon, Sun } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 import { Button } from '@/components/ui/button'
-
-const themeStorageKey = 'capstone-bank-theme'
-
-function initialDarkMode() {
-  try {
-    const savedTheme = window.localStorage.getItem(themeStorageKey)
-    if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme === 'dark'
-  } catch {
-    // The toggle still works for this visit when browser storage is unavailable.
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-}
+import { useTheme } from '@/context/theme'
 
 export function Navbar() {
-  const [isDark, setIsDark] = useState(initialDarkMode)
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark)
-  }, [isDark])
-
-  function toggleTheme() {
-    const nextTheme = !isDark
-    setIsDark(nextTheme)
-    try {
-      window.localStorage.setItem(themeStorageKey, nextTheme ? 'dark' : 'light')
-    } catch {
-      // Keep the current selection in memory when browser storage is unavailable.
-    }
-  }
+  const { theme, toggleTheme } = useTheme()
+  const isDark = theme === 'dark'
 
   return (
     <header className="border-b border-border bg-background">

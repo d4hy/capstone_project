@@ -31,6 +31,24 @@ npx shadcn add input
 
 Review and commit generated component files along with any dependency updates.
 
+### Read or change the theme
+
+[`ThemeProvider`](src/context/ThemeProvider.tsx) wraps the app in `src/main.tsx`. Theme-aware Tailwind classes update automatically. For components that need the current mode in React or need to change it, use `useTheme()`:
+
+```tsx
+import { useTheme } from '@/context/theme'
+
+function ThemeButton() {
+  const { theme, toggleTheme } = useTheme()
+
+  return (
+    <button type="button" onClick={toggleTheme}>
+      Switch to {theme === 'dark' ? 'light' : 'dark'} mode
+    </button>
+  )
+}
+```
+
 ## Verify changes
 
 ```powershell
