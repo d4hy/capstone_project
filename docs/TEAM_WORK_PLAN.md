@@ -13,10 +13,13 @@ David, Juan, Stephen, Cong, and Lukas each own a banking workflow from the React
 Own frontend setup, registration, and the shared Tailwind styling. Lead the browser checks after deployment.
 
 - [x] Set up the React, TypeScript, and Vite starter in `code/frontend/`.
-- [ ] Finish configuring Tailwind and shadcn/ui, install any remaining shared frontend dependencies, and document the local setup.
-- [ ] Define shared Tailwind classes and theme defaults for layout, buttons, form fields, error messages, and focus states. Style the registration forms and give the team reusable examples for desktop and mobile.
-- [ ] Build customer registration and reuse its fields and validation for the admin-only employee registration screen. Give Lukas the route for the admin dashboard.
-- [ ] Connect the forms to `POST /api/v1/customers` and `POST /api/v1/employees`. Verify successful registration, persistence after restart, duplicate usernames, safe responses, and fixed CUSTOMER/EMPLOYEE roles, including rejection of unauthorized employee creation.
+- [x] Configure Tailwind and shadcn/ui, install shared frontend dependencies, and document the local setup.
+- [x] Set up React Router in `App.tsx`, with a public `/register` route and a fallback for unknown URLs.
+- [x] Add the banking home page and shared light and dark palettes, with a navbar toggle and a component preview at `/theme-preview`.
+- [ ] Define reusable Tailwind patterns for layout, buttons, form fields, error messages, and focus states. Use them in both registration forms and give the team desktop and mobile examples.
+- [x] Build the customer registration form to match `CreateUserRequest` and connect it to `POST /api/v1/customers` with success, validation, and duplicate-username feedback.
+- [ ] Reuse the customer form's fields and validation for admin-only employee registration, connect it to `POST /api/v1/employees`, and give Lukas the route for the admin dashboard.
+- [ ] Verify both forms against the capstone database, including successful registration, persistence after restart, duplicate usernames, safe responses, and fixed CUSTOMER/EMPLOYEE roles. Verify rejection of unauthorized employee creation.
 - [ ] Coordinate a deployed browser smoke test with one check per feature owner. Verify both registration forms through the deployed frontend and review Cong's sign-in screens for consistency with the shared styles.
 
 ## Juan
