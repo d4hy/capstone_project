@@ -4,7 +4,7 @@ Follow the capstone requirements in the [README](../README.md). Extend the inher
 
 David, Juan, and Stephen each own a banking feature through the frontend, controller, service, repository/database, tests, and deployed application. Everyone also implements and reviews part of the cloud deployment.
 
-Checked items identify inherited functionality present in the backend source. Unchecked items describe capstone implementation, team learning, browser integration, or deployment verification still to do. Historical test results are described in the [API guide](API.md). Source inspection for this plan does not establish a fresh test run or a working capstone deployment.
+Checked items identify inherited backend functionality or completed capstone tasks. Unchecked items describe capstone implementation, team learning, browser integration, or deployment verification still to do. Historical test results are described in the [API guide](API.md). Source inspection for this plan does not establish a fresh test run or a working capstone deployment.
 
 ## Code layout
 
@@ -27,7 +27,7 @@ Own customer and employee registration, browser sign-in, authenticated user iden
 
 ### Frontend
 
-- [ ] **In progress** — David is setting up the React project in `code/frontend/` and installing shadcn/ui and the other frontend dependencies.
+- [x] Set up the React project in `code/frontend/` and install shadcn/ui and the other frontend dependencies.
 - [ ] Build the customer registration form with username, password, first name, last name, and email matching `CreateUserRequest`.
 - [ ] Build the admin-only employee registration screen using shared registration fields and validation. Give Stephen its route/component so the admin dashboard can link to it.
 - [ ] Show validation errors, duplicate-username messages, failed-request feedback, and loading/submission state.
@@ -192,7 +192,7 @@ Own employee/admin account views, application decisions, account editing/closure
 
 ## Next steps
 
-1. David sets up React, shadcn/ui, and the frontend dependencies. Together, run the backend baseline and confirm the capstone schema and shared API contract.
+1. Together, run the backend baseline and confirm the capstone schema and shared API contract.
 2. David implements registration/sign-in/current-user integration. Juan builds customer account application/listing. Stephen builds pending applications and approval/denial.
 3. Integrate one complete flow early: register, sign in, apply, approve as an employee, then deposit and view the updated customer balance.
 4. David completes employee registration and its permissions/persistence checks. Juan completes joint ownership and shared customer/admin transaction components. Stephen completes staff/admin account views, required account editing, and closure. Integrate the shared components and dashboard entry points with feature-specific code/frontend/API/persistence checks.
