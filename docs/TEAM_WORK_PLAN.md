@@ -28,7 +28,8 @@ Own customer and employee registration, browser sign-in, authenticated user iden
 ### Frontend
 
 - [x] Set up the React project in `code/frontend/` and install shadcn/ui and the other frontend dependencies.
-- [ ] Build the customer registration form with username, password, first name, last name, and email matching `CreateUserRequest`.
+- [x] Set up React Router in `App.tsx`, with a public `/register` route and a fallback for unknown URLs.
+- [x] Build the customer registration form with username, password, first name, last name, and email matching `CreateUserRequest`.
 - [ ] Build the admin-only employee registration screen using shared registration fields and validation. Give Stephen its route/component so the admin dashboard can link to it.
 - [ ] Show validation errors, duplicate-username messages, failed-request feedback, and loading/submission state.
 - [ ] Build sign-in/sign-out behavior for CUSTOMER, EMPLOYEE, and ADMIN. Clear authenticated frontend state on sign-out.
@@ -40,7 +41,8 @@ Own customer and employee registration, browser sign-in, authenticated user iden
 
 ### Backend and database
 
-- [ ] Connect the new registration screen to the existing `POST /api/v1/customers` endpoint. Display its 201 response and documented validation/duplicate errors and complete registration against the capstone schema.
+- [x] Connect the registration screen to `POST /api/v1/customers` and show success, validation, and duplicate-username feedback.
+- [ ] Verify browser registration against the running backend and capstone schema.
 - [ ] Connect employee registration to the existing `POST /api/v1/employees` endpoint. Verify fixed EMPLOYEE assignment, duplicate/validation errors, safe responses, and rejection of CUSTOMER/EMPLOYEE callers.
 - [ ] Provision capstone EMPLOYEE/ADMIN demo users through protected registration/bootstrap paths and verify bootstrap is disabled for normal deployed startup. Share the demo roles and setup procedure with Stephen.
 - [ ] Add an authenticated current-user endpoint, proposed as `GET /api/v1/me`, returning the caller's safe user DTO and role. Agree on the contract before the other dashboards integrate it.

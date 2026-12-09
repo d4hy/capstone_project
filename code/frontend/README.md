@@ -1,6 +1,6 @@
 ﻿# Banking app frontend
 
-The capstone frontend uses React, TypeScript, Vite, Tailwind CSS v4, and shadcn/ui. The current page is a starter that runs without the Spring Boot API.
+The capstone frontend uses React, TypeScript, Vite, Tailwind CSS v4, shadcn/ui, and React Router.
 
 **[components.json](components.json) is the project’s shadcn CLI configuration file.** When you run `npx shadcn add input`, the CLI reads it to choose the component style (`radix-nova`), generate TypeScript, and resolve the `@/components/ui` alias to `src/components/ui/`. The generated component is a source file you can edit. Its shared Tailwind theme values come from [`src/index.css`](src/index.css).
 
@@ -14,11 +14,14 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. The counter uses the shared shadcn/ui button.
+Open the URL printed by Vite to see the banking home page. Choose **Create a customer account**, or open `/register` directly. Vite forwards `/api` requests to Spring Boot at `http://localhost:8080` in dev and preview. Start the backend to submit registration.
+
+Routes live in [src/App.tsx](src/App.tsx) and screens live in `src/pages/`. Production hosting needs to serve `index.html` for direct visits to frontend routes and forward `/api` requests to the backend.
 
 ## Work with styles and components
 
-- Use Tailwind utility classes in React components. Shared theme tokens live in [src/index.css](src/index.css).
+- Use shared Tailwind color utilities such as `bg-background`, `bg-card`, and `text-primary`. The green palette for both modes lives in [src/index.css](src/index.css).
+- Open `/theme-preview` to see the palette and components. The navbar toggle applies the mode across the app and remembers your choice in this browser.
 - Import shared UI components from `@/components/ui`. The `@/` alias points to `src/`.
 - Run the component generator from `code/frontend/`. For example, add a text input when a form needs it:
 

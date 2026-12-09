@@ -69,14 +69,14 @@ These requirements describe the expected scope; they are not a claim that every 
 
 ## Current status
 
-This repository inherits Project 1's backend and includes a React starter. Banking screens, API integration, Docker configuration, Jenkins pipelines, and AWS deployments are still to be implemented.
+This repository inherits Project 1's backend and includes a React frontend with customer registration. The remaining banking screens, Docker configuration, Jenkins pipelines, and AWS deployments are still to be implemented.
 
 | Area | Starting state / remaining work |
 | --- | --- |
 | Backend | Spring Boot REST API with controllers, services, Spring Data JPA repositories, DTOs, password hashing, and role checks |
 | Banking features | Inherited customer registration, staff/admin operations, account applications, joint ownership, deposits, withdrawals, transfers, and account closure |
 | Tests and API examples | Inherited JUnit tests and Postman collections; see the API guide |
-| Frontend | React, TypeScript, Vite, Tailwind CSS, and shadcn/ui are configured. Banking workflows remain. |
+| Frontend | React Router and customer registration are implemented. Sign-in and dashboard workflows remain. |
 | S3 | Build and deploy frontend assets |
 | Docker and EC2 | Containerize and deploy the backend |
 | Jenkins | Automate build, test, and deployment for both applications |
@@ -99,7 +99,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The starter runs on its own while the banking screens and API integration are under development. Use `npm run lint` and `npm run build` to check frontend changes.
+Open the local URL printed by Vite. The home page links to customer registration at `/register`. Start the backend locally to submit the form. Use `npm run lint` and `npm run build` to check frontend changes.
 
 See the [frontend README](code/frontend/README.md) for Tailwind and shadcn/ui usage.
 
