@@ -76,7 +76,7 @@ This repository inherits Project 1's backend and includes a React frontend with 
 | Backend | Spring Boot REST API with controllers, services, Spring Data JPA repositories, DTOs, password hashing, and role checks |
 | Banking features | Inherited customer registration, staff/admin operations, account applications, joint ownership, deposits, withdrawals, transfers, and account closure |
 | Tests and API examples | Inherited JUnit tests and Postman collections; see the API guide |
-| Frontend | React Router and customer registration are implemented. Sign-in and dashboard workflows remain. |
+| Frontend | React Router, the banking home page, customer registration, and shared light and dark modes are implemented. Sign-in and dashboard workflows remain. |
 | S3 | Build and deploy frontend assets |
 | Docker and EC2 | Containerize and deploy the backend |
 | Jenkins | Automate build, test, and deployment for both applications |
@@ -101,7 +101,7 @@ npm run dev
 
 Open the local URL printed by Vite. The home page links to customer registration at `/register`. Start the backend locally to submit the form. Use `npm run lint` and `npm run build` to check frontend changes.
 
-See the [frontend README](code/frontend/README.md) for Tailwind and shadcn/ui usage.
+See the [frontend README](code/frontend/README.md) for Tailwind, shadcn/ui, and shared theme usage.
 
 ## Run the inherited backend locally
 
@@ -120,7 +120,7 @@ java -jar target/project_1-1.0-SNAPSHOT.jar
 
 Run the backend with `code/backend/` as the working directory so it can load `code/backend/.env`. In IntelliJ, import `code/backend/pom.xml` as a Maven project and set the run configuration working directory to `code/backend/`.
 
-The API defaults to `http://localhost:8080`. Use the endpoint paths from the API guide and Postman collections. The React starter runs separately through Vite. Process environment variables override `.env`. Master ADMIN bootstrap is disabled by default; enable it only for provisioning and turn it off afterward.
+The API defaults to `http://localhost:8080`. Use the endpoint paths from the API guide and Postman collections. The React frontend runs separately through Vite. Process environment variables override `.env`. Master ADMIN bootstrap is disabled by default; enable it only for provisioning and turn it off afterward.
 
 The server binds to `127.0.0.1` by default. Container deployment needs an explicit bind address and appropriate network configuration. Frontend origin/CORS and HTTPS configuration remain deployment work.
 
