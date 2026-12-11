@@ -32,6 +32,36 @@ npx shadcn add input
 
 Review and commit generated component files along with any dependency updates.
 
+### Choose a theme token
+
+The tokens in [`src/index.css`](src/index.css) describe what a color is used for. Use the Tailwind classes below so your component picks up the correct colors in both modes.
+
+Use `bg-background` for the default page surface and `text-foreground` for the text and icons on it. The same pairing applies to other surfaces, such as `bg-card` with `text-card-foreground`. These names describe the colors' intended roles. Tailwind's `bg-` and `text-` prefixes determine which CSS property gets the color.
+
+| Use case | Tailwind classes |
+| --- | --- |
+| Regular page background and default text | `bg-background text-foreground` |
+| A contained panel, such as registration or an account summary | `bg-card text-card-foreground` |
+| A floating surface, such as a dropdown or popover | `bg-popover text-popover-foreground` |
+| A highlighted content panel, such as the home page's sample account overview | `bg-featured text-featured-foreground` |
+| The main action on a screen, such as creating a customer account | `bg-primary text-primary-foreground`. The shared `Button` uses these by default. |
+| A supporting action or secondary surface | `bg-secondary text-secondary-foreground` |
+| A subdued surface or supporting text, such as a field hint or caption | `bg-muted text-muted-foreground`. Use `text-muted-foreground` on its own for supporting text on a page or card. |
+| A subtle highlight for selected items, hover states, or icon backgrounds | `bg-accent text-accent-foreground` |
+| Validation errors or destructive actions, such as closing an account | `text-destructive` for error text or `<Button variant="destructive">` for actions. |
+| A card outline or separator | `border border-border` for an outline, or `border-t border-border` for a separator. |
+| A form input outline | `border border-input` |
+| A visible keyboard focus indicator | `focus-visible:ring-2 focus-visible:ring-ring` |
+| Distinct data series in a chart | `fill-chart-1` through `fill-chart-5` for SVG fills, or `var(--chart-1)` through `var(--chart-5)` for a chart library that accepts CSS colors. |
+| Consistent corner rounding | `rounded-lg` uses the base `--radius`. Use `rounded-md` for tighter corners and `rounded-xl` for larger ones. |
+
+```tsx
+<section className="rounded-lg border border-border bg-card p-4 text-card-foreground">
+  <h2 className="font-semibold">Account details</h2>
+  <p className="text-sm text-muted-foreground">View your balance and recent activity.</p>
+</section>
+```
+
 ### Read or change the theme
 
 [`ThemeProvider`](src/context/ThemeProvider.tsx) wraps the app in `src/main.tsx`. Theme-aware Tailwind classes update automatically. For components that need the current mode in React or need to change it, use `useTheme()`:
