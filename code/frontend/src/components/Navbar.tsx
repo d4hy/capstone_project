@@ -1,7 +1,7 @@
-import { Landmark, Moon, Sun } from 'lucide-react'
-import { Link, NavLink } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useTheme } from '@/context/theme'
+import { Landmark, Moon, Sun } from 'lucide-react'
+import { Link, NavLink } from 'react-router'
 
 export function Navbar() {
   const { theme, toggleTheme } = useTheme()
@@ -20,6 +20,12 @@ export function Navbar() {
           <Button asChild variant="ghost">
             <NavLink to="/register" className="aria-[current=page]:bg-accent">Register</NavLink>
           </Button>
+
+          {/* juan's component */}
+          <Button asChild variant="ghost">
+            <NavLink to="/dashboard" className="aria-[current=page]:bg-accent">Dashboard</NavLink>
+          </Button>
+
           <Button type="button" variant="outline" size="icon" aria-label="Dark mode" aria-pressed={isDark} title={isDark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}>
             {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           </Button>

@@ -28,6 +28,6 @@ server:
 
 bank:
   bootstrap:
-    enabled: ${BANK_BOOTSTRAP_ENABLED:false}
+    enabled: ${BANK_BOOTSTRAP_ENABLED:}
     username: ${MASTER_EMPLOYEE_USERNAME:}
     password: ${MASTER_EMPLOYEE_PASSWORD:}
