@@ -153,6 +153,11 @@
   --sidebar-ring: var(--ring);
 }
 
+/* Centers the main layout and gives the navbar and page sections matching side padding. */
+@utility container {
+  @apply mx-auto max-w-6xl px-5 sm:px-8;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

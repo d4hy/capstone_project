@@ -1,9 +1,9 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
-import { Navbar } from '@/components/Navbar'
-import { CustomerRegistrationPage } from '@/pages/CustomerRegistrationPage'
-import { HomePage } from '@/pages/HomePage'
-import { NotFoundPage } from '@/pages/NotFoundPage'
-import { ThemePreviewPage } from '@/pages/ThemePreviewPage'
+import { BrowserRouter, Route, Routes } from 'react-router';
+import { Navbar } from '@/components/Navbar';
+import { CustomerRegistrationPage } from '@/pages/CustomerRegistrationPage';
+import { HomePage } from '@/pages/HomePage';
+import { NotFoundPage } from '@/pages/NotFoundPage';
+import { ThemePreviewPage } from '@/pages/ThemePreviewPage';
 
 export default function App() {
   return (
@@ -16,5 +16,5 @@ export default function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
-  )
+  );
 }

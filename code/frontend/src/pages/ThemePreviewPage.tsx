@@ -1,5 +1,5 @@
-import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 
 const themeColors = [
   { name: 'Background', style: 'bg-background text-foreground' },
@@ -8,7 +8,7 @@ const themeColors = [
   { name: 'Secondary', style: 'bg-secondary text-secondary-foreground' },
   { name: 'Muted', style: 'bg-muted text-muted-foreground' },
   { name: 'Accent', style: 'bg-accent text-accent-foreground' },
-]
+];
 
 export function ThemePreviewPage() {
   return (
@@ -49,5 +49,5 @@ export function ThemePreviewPage() {
         </section>
       </div>
     </main>
-  )
+  );
 }

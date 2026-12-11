@@ -1,6 +1,6 @@
-import { ArrowDownLeft, ArrowLeftRight, ArrowRight, Landmark, Wallet } from 'lucide-react'
-import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { ArrowDownLeft, ArrowLeftRight, ArrowRight, Landmark, Wallet } from 'lucide-react';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 
 const bankingFeatures = [
   {
@@ -18,12 +18,12 @@ const bankingFeatures = [
     description: 'Deposit, withdraw, or transfer funds between eligible accounts.',
     icon: ArrowLeftRight,
   },
-]
+];
 
 export function HomePage() {
   return (
     <main>
-      <section aria-labelledby="home-title" className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-16 lg:py-24">
+      <section aria-labelledby="home-title" className="container grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-16 lg:py-24">
         <div>
           <h1 id="home-title" className="max-w-xl text-[clamp(2.75rem,6vw,4.75rem)] leading-[1.02] font-semibold tracking-[-0.065em]">
             A simpler way to <span className="text-accent-foreground">bank online.</span>
@@ -74,7 +74,7 @@ export function HomePage() {
       </section>
 
       <section id="banking-features" aria-labelledby="features-title" className="border-t border-border bg-card text-card-foreground">
-        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+        <div className="container py-10 sm:py-14">
           <h2 id="features-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">Banking features</h2>
           <ul className="mt-6 grid gap-4 md:grid-cols-3">
             {bankingFeatures.map(({ title, description, icon: Icon }) => (
@@ -88,5 +88,5 @@ export function HomePage() {
         </div>
       </section>
     </main>
-  )
+  );
 }
