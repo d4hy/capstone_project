@@ -23,9 +23,9 @@ const bankingFeatures = [
 export function HomePage() {
   return (
     <main>
-      <section aria-labelledby="home-title" className="container grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-16 lg:py-24">
+      <section aria-labelledby="home-title" className="container grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
         <div>
-          <h1 id="home-title" className="max-w-xl text-[clamp(2.75rem,6vw,4.75rem)] leading-[1.02] font-semibold tracking-[-0.065em]">
+          <h1 id="home-title" className="max-w-xl text-4xl leading-none font-semibold tracking-tighter sm:text-5xl lg:text-7xl">
             A simpler way to <span className="text-accent-foreground">bank online.</span>
           </h1>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
