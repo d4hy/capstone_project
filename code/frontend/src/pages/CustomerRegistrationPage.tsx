@@ -1,6 +1,6 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 
 type CreateUserRequest = {
   username: string
@@ -8,67 +8,67 @@ type CreateUserRequest = {
   firstName: string
   lastName: string
   email: string
-}
+};
 
 export function CustomerRegistrationPage() {
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState('')
-  const [isRegistered, setIsRegistered] = useState(false)
-  const submitting = useRef(false)
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [isRegistered, setIsRegistered] = useState(false);
+  const submitting = useRef(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (submitting.current) return
+    event.preventDefault();
+    if (submitting.current) return;
 
-    const form = event.currentTarget
-    const fields = new FormData(form)
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     const request: CreateUserRequest = {
       username: String(fields.get('username')).trim(),
       password: String(fields.get('password')),
       firstName: String(fields.get('firstName')).trim(),
       lastName: String(fields.get('lastName')).trim(),
       email: String(fields.get('email')).trim(),
-    }
+    };
 
-    setError('')
+    setError('');
     if (!/^[a-z0-9_.-]{3,50}$/i.test(request.username)) {
-      setError('Username must contain 3–50 letters, digits, dots, underscores, or hyphens.')
-      return
+      setError('Username must contain 3–50 letters, digits, dots, underscores, or hyphens.');
+      return;
     }
     if (!request.password.trim() || !request.firstName || !request.lastName) {
-      setError('Enter a first name, last name, and password that contain more than spaces.')
-      return
+      setError('Enter a first name, last name, and password that contain more than spaces.');
+      return;
     }
 
-    submitting.current = true
-    setIsSubmitting(true)
+    submitting.current = true;
+    setIsSubmitting(true);
     try {
       const response = await fetch('/api/v1/customers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(request),
-      })
+      });
 
       if (response.status === 201) {
-        form.reset()
-        setIsRegistered(true)
+        form.reset();
+        setIsRegistered(true);
       } else if (response.status === 409) {
-        setError('That username is already registered. Choose a different username.')
+        setError('That username is already registered. Choose a different username.');
       } else if (response.status === 400) {
-        const problem = await response.json().catch(() => null)
-        setError(typeof problem?.detail === 'string' ? problem.detail : 'Check your registration details and try again.')
+        const problem = await response.json().catch(() => null);
+        setError(typeof problem?.detail === 'string' ? problem.detail : 'Check your registration details and try again.');
       } else {
-        setError('Registration is unavailable right now. Try again later.')
+        setError('Registration is unavailable right now. Try again later.');
       }
     } catch {
-      setError('Could not reach the registration service. Check your connection and try again.')
+      setError('Could not reach the registration service. Check your connection and try again.');
     } finally {
-      submitting.current = false
-      setIsSubmitting(false)
+      submitting.current = false;
+      setIsSubmitting(false);
     }
   }
 
-  const inputClass = 'w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  const inputClass = 'w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
   return (
     <main className="mx-auto max-w-lg px-6 py-12">
@@ -112,5 +112,5 @@ export function CustomerRegistrationPage() {
         )}
       </section>
     </main>
-  )
+  );
 }

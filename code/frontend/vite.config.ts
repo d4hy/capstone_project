@@ -1,9 +1,9 @@
-import { fileURLToPath } from 'node:url'
-import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
-const apiProxy = { '/api': 'http://localhost:8080' }
+const apiProxy = { '/api': 'http://localhost:8080' };
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -13,4 +13,4 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-})
+});

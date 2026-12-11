@@ -21,6 +21,7 @@ Routes live in [src/App.tsx](src/App.tsx) and screens live in `src/pages/`. Prod
 ## Work with styles and components
 
 - Use shared Tailwind color utilities such as `bg-background`, `bg-card`, and `text-primary`. The green palette for both modes lives in [src/index.css](src/index.css).
+- Use `container` on full-width content sections to match the navbar's centered width and responsive side padding.
 - Open `/theme-preview` to see the palette and components. The navbar toggle applies the mode across the app and remembers your choice in this browser.
 - Import shared UI components from `@/components/ui`. The `@/` alias points to `src/`.
 - Run the component generator from `code/frontend/`. For example, add a text input when a form needs it:
