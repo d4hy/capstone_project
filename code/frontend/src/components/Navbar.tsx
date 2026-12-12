@@ -1,7 +1,7 @@
-import { Landmark, Moon, Sun } from 'lucide-react';
-import { Link, NavLink } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/context/theme';
+import { Landmark, Moon, Sun } from 'lucide-react';
+import { Link, NavLink } from 'react-router';
 
 export function Navbar() {
   const { theme, toggleTheme } = useTheme();

@@ -1,9 +1,9 @@
-import { BrowserRouter, Route, Routes } from 'react-router';
 import { Navbar } from '@/components/Navbar';
-import { CustomerRegistrationPage } from '@/pages/CustomerRegistrationPage';
+import { CustomerRegistrationPage } from '@/components/Start/Signup/CustomerRegistrationPage';
 import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ThemePreviewPage } from '@/pages/ThemePreviewPage';
+import { BrowserRouter, Route, Routes } from 'react-router';
 
 export default function App() {
   return (
