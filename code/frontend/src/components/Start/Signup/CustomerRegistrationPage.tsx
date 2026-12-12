@@ -1,6 +1,6 @@
+import { Button } from '@/components/ui/button';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { Button } from '@/components/ui/button';
 
 type CreateUserRequest = {
   username: string
@@ -72,7 +72,7 @@ export function CustomerRegistrationPage() {
 
   return (
     <main className="mx-auto max-w-lg px-6 py-12">
-      <Link to="/" className="text-sm underline underline-offset-4">Back to home</Link>
+      <Link to="/home" className="text-sm underline underline-offset-4">Back to home</Link>
       <section className="mt-6 rounded-xl border bg-card p-6 text-card-foreground sm:p-8">
         <h1 className="text-2xl font-semibold">Create a customer account</h1>
         {isRegistered ? (
