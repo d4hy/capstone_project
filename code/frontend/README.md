@@ -23,11 +23,11 @@ Routes live in [src/App.tsx](src/App.tsx) and screens live in `src/pages/`. Prod
 - Use shared Tailwind color utilities such as `bg-background`, `bg-card`, and `text-primary`. The green palette for both modes lives in [src/index.css](src/index.css).
 - Use `container` on full-width content sections to match the navbar's centered width and responsive side padding.
 - Open `/theme-preview` to see the palette and components. The navbar toggle applies the mode across the app and remembers your choice in this browser.
-- Import shared UI components from `@/components/ui`. The `@/` alias points to `src/`.
-- Run the component generator from `code/frontend/`. For example, add a text input when a form needs it:
+- Import shared UI components such as `Button`, `Input`, and `Label` from `@/components/ui`. Match each label's `htmlFor` to its input's `id`. The `@/` alias points to `src/`.
+- Run the component generator from `code/frontend/` when you need another component:
 
 ```powershell
-npx shadcn add input
+npx shadcn add separator
 ```
 
 Review and commit generated component files along with any dependency updates.
@@ -37,6 +37,8 @@ Review and commit generated component files along with any dependency updates.
 The tokens in [`src/index.css`](src/index.css) describe what a color is used for. Use the Tailwind classes below so your component picks up the correct colors in both modes.
 
 Use `bg-background` for the default page surface and `text-foreground` for the text and icons on it. The same pairing applies to other surfaces, such as `bg-card` with `text-card-foreground`. These names describe the colors' intended roles. Tailwind's `bg-` and `text-` prefixes determine which CSS property gets the color.
+
+In `@theme inline`, `--color-border: var(--border)` registers a Tailwind color named `border`. In `border-border`, the first `border-` sets the CSS property `border-color`, and the second `border` selects the color. Use `border border-border` to set both the border width and its theme color.
 
 | Use case | Tailwind classes |
 | --- | --- |
@@ -79,6 +81,12 @@ function ThemeButton() {
   )
 }
 ```
+
+### Reuse the registration form
+
+[`RegistrationForm`](src/components/RegistrationForm.tsx) provides the five `CreateUserRequest` fields, validation, focus styles, and submission feedback. The page supplies a `submitRegistration` callback that receives the validated request and returns the API's `Response`. The page also provides the success message.
+
+See [`CustomerRegistrationPage`](src/pages/CustomerRegistrationPage.tsx) for an example that posts to `/api/v1/customers`. Open `/register` on desktop to see the name fields side by side, or on mobile to see them stacked.
 
 ## Verify changes
 

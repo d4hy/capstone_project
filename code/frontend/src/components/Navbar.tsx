@@ -11,8 +11,8 @@ export function Navbar() {
     <header className="border-b border-border bg-background">
       <nav aria-label="Main navigation" className="container flex items-center justify-between gap-3 py-4">
         <Link to="/" className="inline-flex items-center gap-2.5 font-semibold tracking-tight">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <Landmark className="size-5" aria-hidden="true" />
+          <span className="grid w-9 h-9 shrink-0 items-center justify-items-center rounded-xl bg-primary text-primary-foreground">
+            <Landmark className="w-5 h-5" aria-hidden="true" />
           </span>
           Capstone Bank
         </Link>
