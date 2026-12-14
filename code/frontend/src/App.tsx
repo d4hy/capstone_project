@@ -3,6 +3,7 @@ import { CustomerRegistrationPage } from '@/pages/CustomerRegistrationPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { ThemePreviewPage } from '@/pages/ThemePreviewPage'
+import { EmployeeDashboardPage } from '@/pages/EmployeeDashboardPage'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import Dashboard from './components/CustomerDashboard/Dashboard/Dashboard'
 import DepositForm from './components/CustomerDashboard/Deposit/DepositForm'
@@ -25,6 +26,9 @@ export default function App() {
         <Route path="/deposit" element={<DepositForm />} />
         <Route path="/transfer" element={<FransferFromAtoB/>} />
         <Route path="/withdraw" element={<WithdrawForm />} />
+
+      {/*Stephen's Routes */}
+      <Route path ="/employee" element={<EmployeeDashboardPage/>}/>
 
       </Routes>
     </BrowserRouter>
