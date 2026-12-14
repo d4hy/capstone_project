@@ -17,6 +17,8 @@ type RegistrationFormProps = {
 };
 
 export function RegistrationForm({ submitRegistration, successMessage }: RegistrationFormProps) {
+  // Generate a stable ID prefix so each label points to the right input,
+  // even if more than one registration form is on the page.
   const fieldId = useId();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -36,7 +38,8 @@ export function RegistrationForm({ submitRegistration, successMessage }: Registr
       lastName: String(fields.get('lastName')).trim(),
       email: String(fields.get('email')).trim(),
     };
-
+    
+    // Clear any previous error message before validating and processing a new registration attempt.
     setError('');
     if (!/^[a-z0-9_.-]{3,50}$/i.test(request.username)) {
       setError('Username must contain 3–50 letters, digits, dots, underscores, or hyphens.');
@@ -55,6 +58,10 @@ export function RegistrationForm({ submitRegistration, successMessage }: Registr
       if (response.status === 201) {
         form.reset();
         setIsRegistered(true);
+      } else if (response.status === 401) {
+        setError('Sign in again before submitting this form.');
+      } else if (response.status === 403) {
+        setError('Your account does not have permission to submit this form.');
       } else if (response.status === 409) {
         setError('That username is already registered. Choose a different username.');
       } else if (response.status === 400) {

@@ -21,7 +21,8 @@ Routes live in [src/App.tsx](src/App.tsx) and screens live in `src/pages/`. Prod
 ## Work with styles and components
 
 - Use shared Tailwind color utilities such as `bg-background`, `bg-card`, and `text-primary`. The green palette for both modes lives in [src/index.css](src/index.css).
-- Use `container` on full-width content sections to match the navbar's centered width and responsive side padding.
+- Use `container` to align wide content with the navbar. The homepage hero uses it on the section itself, and Banking features uses it on an inner wrapper so the section background spans the viewport.
+- For a narrow standalone form, use `mx-auto max-w-lg px-6` to center the content in a smaller column, as on the [customer registration page](src/pages/CustomerRegistrationPage.tsx).
 - Open `/theme-preview` to see the palette and components. The navbar toggle applies the mode across the app and remembers your choice in this browser.
 - Import shared UI components such as `Button`, `Input`, and `Label` from `@/components/ui`. Match each label's `htmlFor` to its input's `id`. The `@/` alias points to `src/`.
 - Run the component generator from `code/frontend/` when you need another component:
@@ -87,6 +88,8 @@ function ThemeButton() {
 [`RegistrationForm`](src/components/RegistrationForm.tsx) provides the five `CreateUserRequest` fields, validation, focus styles, and submission feedback. The page supplies a `submitRegistration` callback that receives the validated request and returns the API's `Response`. The page also provides the success message.
 
 See [`CustomerRegistrationPage`](src/pages/CustomerRegistrationPage.tsx) for an example that posts to `/api/v1/customers`. Open `/register` on desktop to see the name fields side by side, or on mobile to see them stacked.
+
+The planned admin dashboard link is `/admin/employees/register`. That route becomes available once [`EmployeeRegistrationPage`](src/pages/EmployeeRegistrationPage.tsx) is mounted under the ADMIN route guard. Pass the shared authenticated API client as `authenticatedFetch`. The client must return the API response so the form can handle validation, duplicate usernames, and access errors. The page sends the five registration fields to `POST /api/v1/employees`, and the backend assigns the EMPLOYEE role.
 
 ## Verify changes
 
