@@ -4,34 +4,33 @@
  * localStorage. It also toggles the "dark" class on <html> so Tailwind utilities
  * and the color variables in index.css update across the app.
  */
-import { useEffect, useState, type ReactNode } from 'react';
-import { ThemeContext, type Theme } from './theme';
+import { useEffect, useState, type ReactNode } from 'react'
+import { ThemeContext, type Theme } from './theme'
 
-const themeStorageKey = 'capstone-bank-theme';
+const themeStorageKey = 'capstone-bank-theme'
 
 function getInitialTheme(): Theme {
   try {
-    const savedTheme = window.localStorage.getItem(themeStorageKey);
-    if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme;
+    const savedTheme = window.localStorage.getItem(themeStorageKey)
+    if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme
   } catch {
     // Use the system preference when browser storage is unavailable.
   }
-  // With no saved theme, check the system preference. A match means dark mode.
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState(getInitialTheme);
+  const [theme, setTheme] = useState(getInitialTheme)
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-  }, [theme]);
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+  }, [theme])
 
   function toggleTheme() {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    setTheme(nextTheme)
     try {
-      window.localStorage.setItem(themeStorageKey, nextTheme);
+      window.localStorage.setItem(themeStorageKey, nextTheme)
     } catch {
       // Keep the selection in memory when browser storage is unavailable.
     }
@@ -39,5 +38,5 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   return <ThemeContext.Provider value={{ theme, toggleTheme }}>
     {children}
-    </ThemeContext.Provider>;
+    </ThemeContext.Provider>
 }

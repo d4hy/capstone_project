@@ -1,5 +1,4 @@
 import js from '@eslint/js'
-import stylistic from '@stylistic/eslint-plugin'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
@@ -18,12 +17,6 @@ export default defineConfig([
     ],
     languageOptions: {
       globals: globals.browser,
-    },
-    plugins: {
-      '@stylistic': stylistic,
-    },
-    rules: {
-      '@stylistic/semi': ['error', 'always'],
     },
   },
 ])

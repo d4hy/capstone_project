@@ -5,56 +5,44 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Background tokens paint surfaces. Foreground tokens color the text and icons on them. */
 :root {
   color-scheme: light;
-  /* Highlighted content, such as the sample account overview. */
   --featured: #e8ede7;
   --featured-foreground: var(--foreground);
-  /* Default page surface and its main text and icon color. */
   --background: #f6f8f4;
 
   --foreground: #142c26;
 
-  /* Contained panels, such as forms and account details. */
   --card: #ffffff;
 
   --card-foreground: var(--foreground);
 
-  /* Floating surfaces, such as dropdowns and popovers. */
   --popover: #ffffff;
 
   --popover-foreground: var(--foreground);
 
-  /* Primary actions and the content shown on them. */
   --primary: #a6dab8;
 
   --primary-foreground: #122e23;
 
-  /* Supporting actions and secondary surfaces. */
   --secondary: #e6f1e9;
 
   --secondary-foreground: var(--foreground);
 
-  /* Subdued surfaces and supporting text, such as hints and captions. */
   --muted: #eef1ed;
 
   --muted-foreground: #405b51;
 
-  /* Subtle highlights for selected items, hover states, and icon backgrounds. */
   --accent: #e0eee4;
   --accent-foreground: #235a45;
 
-  /* Error text and destructive actions. */
   --destructive: oklch(0.577 0.245 27.325);
 
-  /* General outlines, form field outlines, and keyboard focus indicators. */
   --border: #dce5dd;
   --input: #9aafa3;
 
   --ring: #3e8065;
 
-  /* Colors for distinct data series in charts. */
   --chart-1: #27674f;
 
   --chart-2: #4c846c;
@@ -65,7 +53,6 @@
 
   --chart-5: #a47338;
 
-  /* Base corner radius used by rounded-lg and scaled for the other sizes. */
   --radius: 0.625rem;
 
   --sidebar: var(--card);
@@ -130,7 +117,6 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Dark-mode values keep the same roles as their light-mode counterparts. */
 .dark {
   color-scheme: dark;
   --featured: #171717;
@@ -165,11 +151,6 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-}
-
-/* Centers the main layout and gives the navbar and page sections matching side padding. */
-@utility container {
-  @apply mx-auto max-w-6xl px-5 sm:px-8;
 }
 
 @layer base {

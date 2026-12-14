@@ -14,30 +14,16 @@ import javax.crypto.spec.PBEKeySpec;
  * Definitions:
  * - Hash: a calculated value with no decryption step to recover the original password.
  * - SHA-256: the underlying hash function.
- * - HMAC-SHA-256: a message authentication code built from the SHA-256 hash function.
- *   SHA-256 takes data alone. HMAC also takes a secret key and uses SHA-256 twice to
- *   produce a 256-bit authentication tag.
- *   PBKDF2 uses HMAC as a repeatable keyed calculation to derive the password hash.
- * - Key: HMAC's secret input. In this class, PBKDF2 uses the password as that key.
- * - Message: the input data HMAC processes to produce a tag. In the first PBKDF2 round,
- *   that input is the salt followed by the block number. In each later round, the input
- *   is the previous round's tag. The password remains the key in every round.
- * - Block number: identifies which chunk of the final output PBKDF2 is computing.
- *   It starts at 1 and equals 1 throughout this calculation because one 32-byte block
- *   fills the requested output. All 210,000 rounds contribute to that one block.
- * - Tag: the output of an HMAC call. Someone with the same secret key can recompute
- *   the tag to check whether the message has changed. Here, PBKDF2 uses each tag as
- *   the next round's message and combines all the tags to produce the password hash.
+ * - HMAC-SHA256: uses SHA-256 to calculate a result from a secret key and a message.
+ * - Key: the secret input that controls the HMAC calculation; here, it comes from the password.
+ * - Message: a separate input from the password. In this PBKDF2 calculation, the password is
+ *   HMAC's KEY, while its MESSAGE is initially the salt plus a block number. Later iterations
+ *   use the previous calculation's result as the message, keeping the password as the key.
  * - PBKDF2 (Password-Based Key Derivation Function 2): repeatedly applies a calculation such as
  *   HMAC-SHA256 and combines its results to derive bytes from a password and salt.
  * - Salt: random, non-secret data that makes identical passwords normally produce different hashes.
  * - Iterations: repeated calculation steps that make password guessing more expensive.
  * These are cryptographic algorithms and inputs, not network protocols.
- *
- * Example with the pretend password {@code demo-pass}:
- * Round 1 uses {@code demo-pass} as the key and the salt followed by block number 1
- * as the message. It produces {@code tag1}.
- * Round 2 uses the same key and {@code tag1} as the message. It produces {@code tag2}.
  *
  * How this class uses them:
  * hash() generates a fresh 16-byte salt. derive() uses Java's PBKDF2WithHmacSHA256 implementation,
@@ -74,12 +60,7 @@ public final class PasswordHasher {
                 + Base64.getEncoder().encodeToString(hash);
     }
 
-    /**
-     * To derive means to calculate new bytes from the supplied inputs. This method uses
-     * PBKDF2 to turn the password, salt, and iteration count into 32 bytes of hash output.
-     * The same inputs always produce the same bytes, so verification can repeat the
-     * calculation with the stored salt and iteration count and compare the result.
-     */
+    /** The same password, salt, and settings always produce the same calculated bytes. */
     private byte[] derive(String password, byte[] salt, int iterations) {
         char[] characters = password.toCharArray();
         // Packages the inputs for Java's PBKDF2 implementation, including the desired output size.
