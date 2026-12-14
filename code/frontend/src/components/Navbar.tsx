@@ -26,6 +26,11 @@ export function Navbar() {
             <NavLink to="/dashboard" className="aria-[current=page]:bg-accent">Dashboard</NavLink>
           </Button>
 
+          {/* Lukas's component */}
+          <Button asChild variant="ghost">
+            <NavLink to="/adminDashboard" className="aria-[current=page]:bg-accent">Admin Dashboard</NavLink>
+          </Button>
+
           <Button type="button" variant="outline" size="icon" aria-label="Dark mode" aria-pressed={isDark} title={isDark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}>
             {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           </Button>

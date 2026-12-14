@@ -9,6 +9,8 @@ import DepositForm from './components/CustomerDashboard/Deposit/DepositForm'
 import FransferFromAtoB from './components/CustomerDashboard/Transfer/FransferFromAtoB'
 import WithdrawForm from './components/CustomerDashboard/Withdraw/WithdrawForm'
 
+//admin dashboard stuff
+import AdminDashboard from "@/components/AdminDashboard/AdminDashboardPage.tsx";
 
 export default function App() {
   return (
@@ -20,11 +22,14 @@ export default function App() {
         <Route path="/theme-preview" element={<ThemePreviewPage />} />
         <Route path="*" element={<NotFoundPage />} />
 
-      {/* Juan's Routes --> Dashboard */}
+        {/* Juan's Routes --> Dashboard */}
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/deposit" element={<DepositForm />} />
         <Route path="/transfer" element={<FransferFromAtoB/>} />
         <Route path="/withdraw" element={<WithdrawForm />} />
+
+        {/* Lukas's Routes --> AdminDashboard */}
+        <Route path="/adminDashboard" element={<AdminDashboard/>} />
 
       </Routes>
     </BrowserRouter>
