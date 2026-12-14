@@ -26,7 +26,7 @@
  * Add an aria-label when an icon button has no visible label.
  *
  * The data-slot, data-variant, and data-size attributes let CSS and related
- * components target the button and its selected options.
+ * components target the button and its selected options. 
  *
  * Example: <Button type="submit" disabled={isSaving}>Save</Button>
  */

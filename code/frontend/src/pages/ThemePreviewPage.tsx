@@ -1,5 +1,7 @@
-import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const themeColors = [
   { name: 'Background', style: 'bg-background text-foreground' },
@@ -43,8 +45,8 @@ export function ThemePreviewPage() {
             <Button type="button" disabled>Disabled</Button>
           </div>
           <div className="max-w-sm">
-            <label htmlFor="preview-input" className="mb-1.5 block text-sm font-medium">Sample input</label>
-            <input id="preview-input" placeholder="Type here" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
+            <Label htmlFor="preview-input" className="mb-1.5">Sample input</Label>
+            <Input id="preview-input" placeholder="Type here" />
           </div>
         </section>
       </div>
