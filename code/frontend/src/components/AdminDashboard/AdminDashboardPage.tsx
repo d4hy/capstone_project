@@ -36,10 +36,14 @@ function AdminDashboard() {
     return (
         <main className="mx-auto max-w-none px-6 py-12">
             <section className="rounded-xl border bg-card p-6">
-                <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
+                <div className="flex items-center gap-4 m-2">
+                    <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
+                    <Button size="lg" className="w-auto ml-auto" onClick={getAllAccounts}>Refresh</Button>
+                </div>
+
 
                 <AdminAllAccounts allAccounts={allAccounts}/>
-                <Button size="lg" className="w-full" onClick={getAllAccounts}>Refresh</Button>
+
             </section>
         </main>
     )

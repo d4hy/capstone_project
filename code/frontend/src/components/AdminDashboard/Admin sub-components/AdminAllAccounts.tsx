@@ -9,9 +9,9 @@ function AdminAllAccounts({allAccounts}: AdminOpenAccountsProps) {
     return (
         <section className="rounded-xl border text-card-foreground p-6">
             <h1 className="text-xl font-semibold">All Accounts</h1>
-            <ul className="mt-4 space-y-3">
+            <ul className="h-140 w-full overflow-y-auto mt-4 space-y-3 snap-y">
                 {allAccounts.length === 0 ? (
-                    <li>No accounts to display.</li>
+                    <li className="snap-start">No accounts to display.</li>
                 ) : allAccounts.map((account) => (
                     <AdminSingleAccount key={account.id} account={account}/>
                 ))}
