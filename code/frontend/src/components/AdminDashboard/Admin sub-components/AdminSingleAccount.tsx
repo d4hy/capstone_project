@@ -6,11 +6,11 @@ export type Account = {
     userId: number;
     balance: number;
     status: string;
-};
+}
 
 type AdminSingleAccountProps = {
     account: Account;
-};
+}
 
 function AdminSingleAccount({account}: AdminSingleAccountProps) {
     // Once again this is hard coded but we will need to get it from the logged in user
@@ -59,7 +59,7 @@ function AdminSingleAccount({account}: AdminSingleAccountProps) {
             <p>Balance: ${account.balance.toFixed(2)}</p>
             <p>Status: {account.status}</p>
         </li>
-    );
+    )
 }
 
-export default AdminSingleAccount;
+export default AdminSingleAccount

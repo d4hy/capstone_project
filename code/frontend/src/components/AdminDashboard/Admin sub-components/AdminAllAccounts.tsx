@@ -2,7 +2,7 @@ import AdminSingleAccount, {type Account} from "@/components/AdminDashboard/Admi
 
 type AdminOpenAccountsProps = {
     allAccounts: Account[];
-};
+}
 
 function AdminAllAccounts({allAccounts}: AdminOpenAccountsProps) {
 
@@ -18,7 +18,7 @@ function AdminAllAccounts({allAccounts}: AdminOpenAccountsProps) {
             </ul>
 
         </section>
-    );
+    )
 }
 
-export default AdminAllAccounts;
+export default AdminAllAccounts
