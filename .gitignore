@@ -1,7 +1,7 @@
 target/
 
 ### Local environment credentials ###
-.env
+code/backend/.env
 .env.*
 !.env.example
 .local/
