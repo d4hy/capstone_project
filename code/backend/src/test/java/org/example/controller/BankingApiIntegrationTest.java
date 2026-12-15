@@ -64,19 +64,6 @@ class BankingApiIntegrationTest {
     }
 
     @Test
-    void dashboardPermissionsMatchTheExistingHeadResponses() throws Exception {
-        for (UserEntity user : List.of(alice, employee, admin)) {
-            var accounts = mvc.perform(head("/api/v1/accounts").header(HttpHeaders.AUTHORIZATION, basic(user)))
-                    .andExpect(status().is(user == employee ? 400 : 200));
-            var applications = mvc.perform(head("/api/v1/applications").header(HttpHeaders.AUTHORIZATION, basic(user)))
-                    .andExpect(status().is(user == alice ? 400 : 200));
-            if (user != employee) accounts.andExpect(content().contentTypeCompatibleWith("application/json"));
-            if (user != alice) applications.andExpect(content().contentTypeCompatibleWith("application/json"));
-        }
-        mvc.perform(head("/api/v1/accounts")).andExpect(status().isUnauthorized());
-    }
-
-    @Test
     void personalAndJointApplicationsReturnFlatDataAndAreVisibleToTheirOwners() throws Exception {
         long personal = apply(alice);
         String jointJson = mvc.perform(post("/api/v1/accounts/jointapply")

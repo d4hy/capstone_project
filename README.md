@@ -118,7 +118,7 @@ mvn verify
 java -jar target/project_1-1.0-SNAPSHOT.jar
 ```
 
-In IntelliJ, import `code/backend/pom.xml` as a Maven project. Run the backend from `code/backend/` or the repository root. The application checks the working directory for `.env` first and falls back to `code/backend/.env` if absent.
+Run the backend with `code/backend/` as the working directory so it can load `code/backend/.env`. In IntelliJ, import `code/backend/pom.xml` as a Maven project and set the run configuration working directory to `code/backend/`.
 
 The API defaults to `http://localhost:8080`. Use the endpoint paths from the API guide and Postman collections. The React frontend runs separately through Vite. Process environment variables override `.env`. Master ADMIN bootstrap is disabled by default; enable it only for provisioning and turn it off afterward.
 

@@ -21,7 +21,7 @@ import java.util.HashMap;
  * Implementing the interface alone does not register the class. Our code does not call the method
  * itself, and this class does not need a Component or Bean annotation.
  *
- * This method reads .env from the working directory or code/backend when launched from the repo root, then adds the returned
+ * This method calls DotEnv.load(file) to read .env from the working directory, then adds the returned
  * settings to Spring's Environment. Controllers and services do not need to call this class themselves.
  * If .env is absent, startup continues using other configuration sources. Values supplied through
  * the process environment take precedence over values in .env.
