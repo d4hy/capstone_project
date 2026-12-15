@@ -10,7 +10,7 @@ const themeColors = [
   { name: 'Secondary', style: 'bg-secondary text-secondary-foreground' },
   { name: 'Muted', style: 'bg-muted text-muted-foreground' },
   { name: 'Accent', style: 'bg-accent text-accent-foreground' },
-]
+];
 
 export function ThemePreviewPage() {
   return (
@@ -51,5 +51,5 @@ export function ThemePreviewPage() {
         </section>
       </div>
     </main>
-  )
+  );
 }
