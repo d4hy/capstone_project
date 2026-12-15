@@ -1,13 +1,13 @@
-import { Navbar } from '@/components/Navbar'
-import { CustomerRegistrationPage } from '@/pages/CustomerRegistrationPage'
-import { HomePage } from '@/pages/HomePage'
-import { NotFoundPage } from '@/pages/NotFoundPage'
-import { ThemePreviewPage } from '@/pages/ThemePreviewPage'
-import { BrowserRouter, Route, Routes } from 'react-router'
-import Dashboard from './components/CustomerDashboard/Dashboard/Dashboard'
-import DepositForm from './components/CustomerDashboard/Deposit/DepositForm'
-import FransferFromAtoB from './components/CustomerDashboard/Transfer/FransferFromAtoB'
-import WithdrawForm from './components/CustomerDashboard/Withdraw/WithdrawForm'
+import { Navbar } from '@/components/Navbar';
+import { CustomerRegistrationPage } from '@/pages/CustomerRegistrationPage';
+import { HomePage } from '@/pages/HomePage';
+import { NotFoundPage } from '@/pages/NotFoundPage';
+import { ThemePreviewPage } from '@/pages/ThemePreviewPage';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import Dashboard from './components/CustomerDashboard/Dashboard/Dashboard';
+import DepositForm from './components/CustomerDashboard/Deposit/DepositForm';
+import FransferFromAtoB from './components/CustomerDashboard/Transfer/FransferFromAtoB';
+import WithdrawForm from './components/CustomerDashboard/Withdraw/WithdrawForm';
 
 //admin dashboard stuff
 import AdminDashboard from "@/components/AdminDashboard/AdminDashboardPage.tsx";
@@ -33,5 +33,5 @@ export default function App() {
 
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
