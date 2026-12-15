@@ -1,58 +1,46 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
+
+import { useAuth } from '@/context/auth';
 
 export function LoginPage() {
-  const navigate = useNavigate()
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState('')
-  const submitting = useRef(false)
+  const { signIn } = useAuth();
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (submitting.current) return
+    event.preventDefault();
+    if (pending.current) return;
 
-    const fields = new FormData(event.currentTarget)
-    const username = String(fields.get('username') ?? '').trim()
-    const password = String(fields.get('password') ?? '')
+    const fields = new FormData(event.currentTarget);
+    const username = String(fields.get('username') ?? '').trim();
+    const password = String(fields.get('password') ?? '');
 
-    setError('')
+    setError('');
     if (!username || username.includes(':') || !password.trim()) {
-      setError('Enter a valid username and password.')
-      return
+      setError('Enter a valid username and password.');
+      return;
     }
 
-    submitting.current = true
-    setIsSubmitting(true)
+    const controller = new AbortController();
+    pending.current = controller;
+    setIsSubmitting(true);
     try {
-      // The API verifies HTTP Basic credentials on each protected request.
-      const bytes = new TextEncoder().encode(`${username}:${password}`)
-      const credentials = btoa(String.fromCharCode(...bytes))
-      const response = await fetch('/api/v1/accounts', {
-        headers: { Authorization: `Basic ${credentials}` },
-        // Send only the form's Authorization header and let React handle a 401.
-        credentials: 'omit',
-        cache: 'no-store',
-      })
-
-      if (response.status === 401) {
-        setError('Incorrect username or password.')
-      } else if (response.status === 403) {
-        setError('This account cannot access the customer dashboard.')
-      } else if (response.ok && Array.isArray(await response.json().catch(() => null))) {
-        navigate('/dashboard', { replace: true })
-      } else {
-        setError('Login is unavailable right now. Try again later.')
+      if (!await signIn(username, password, controller.signal)) {
+        setError('Incorrect username or password.');
       }
     } catch {
-      setError('Could not reach the bank. Check your connection and try again.')
+      if (!controller.signal.aborted) setError('Login is unavailable right now. Try again later.');
     } finally {
-      submitting.current = false
-      setIsSubmitting(false)
+      pending.current = null;
+      setIsSubmitting(false);
     }
   }
 
-  const inputClass = 'w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  const inputClass = 'w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
   return (
     <main className="mx-auto max-w-lg px-6 py-12">
@@ -81,5 +69,5 @@ export function LoginPage() {
         </p>
       </section>
     </main>
-  )
+  );
 }
