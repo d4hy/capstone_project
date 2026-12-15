@@ -1,11 +1,11 @@
-import { Button } from '@/components/ui/button'
-import { useTheme } from '@/context/theme'
-import { Landmark, Moon, Sun } from 'lucide-react'
-import { Link, NavLink } from 'react-router'
+import { Button } from '@/components/ui/button';
+import { useTheme } from '@/context/theme';
+import { Landmark, Moon, Sun } from 'lucide-react';
+import { Link, NavLink } from 'react-router';
 
 export function Navbar() {
-  const { theme, toggleTheme } = useTheme()
-  const isDark = theme === 'dark'
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
 
   return (
     <header className="border-b border-border bg-background">
@@ -17,6 +17,13 @@ export function Navbar() {
           Capstone Bank
         </Link>
         <div className="flex items-center gap-2">
+          {/* The bank logo also links home. This text link makes Home explicit in the navbar. */}
+          <Button asChild variant="ghost">
+            <Link to="/">Home</Link>
+          </Button>
+
+          {/* asChild passes the Button styles and props to NavLink.
+              Register renders as a single link styled like a button. */}
           <Button asChild variant="ghost">
             <NavLink to="/register" className="aria-[current=page]:bg-accent">Register</NavLink>
           </Button>
@@ -32,5 +39,5 @@ export function Navbar() {
         </div>
       </nav>
     </header>
-  )
+  );
 }

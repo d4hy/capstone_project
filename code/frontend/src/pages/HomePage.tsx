@@ -1,6 +1,6 @@
-import { ArrowDownLeft, ArrowLeftRight, ArrowRight, Landmark, Wallet } from 'lucide-react'
-import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { ArrowDownLeft, ArrowLeftRight, ArrowRight, Landmark, Wallet } from 'lucide-react';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 
 const bankingFeatures = [
   {
@@ -18,7 +18,7 @@ const bankingFeatures = [
     description: 'Deposit, withdraw, or transfer funds between eligible accounts.',
     icon: ArrowLeftRight,
   },
-]
+];
 
 export function HomePage() {
   return (
@@ -75,7 +75,7 @@ export function HomePage() {
       </section>
 
       <section id="banking-features" aria-labelledby="features-title" className="border-t border-border bg-card text-card-foreground">
-        <div className="container py-10  sm:py-14">
+        <div className="container py-10 sm:py-14">
           <h2 id="features-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">Banking features</h2>
           <ul className="mt-6 grid gap-4 md:grid-cols-3">
             {bankingFeatures.map(({ title, description, icon: Icon }) => (
@@ -89,5 +89,5 @@ export function HomePage() {
         </div>
       </section>
     </main>
-  )
+  );
 }

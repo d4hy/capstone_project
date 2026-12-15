@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button'
-import { Link } from 'react-router'
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router';
 
 function Dashboard() {
   return (
@@ -37,7 +37,7 @@ function Dashboard() {
         </div>
       </section>
     </main>
-  )
+  );
 }
 
-export default Dashboard
+export default Dashboard;
