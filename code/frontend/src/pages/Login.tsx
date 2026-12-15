@@ -30,6 +30,8 @@ export function LoginPage() {
       const credentials = btoa(String.fromCharCode(...bytes))
       const response = await fetch('/api/v1/accounts', {
         headers: { Authorization: `Basic ${credentials}` },
+        // Send only the form's Authorization header and let React handle a 401.
+        credentials: 'omit',
         cache: 'no-store',
       })
 
