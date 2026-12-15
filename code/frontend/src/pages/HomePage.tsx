@@ -1,3 +1,4 @@
+import { dashboards, useAuth } from '@/context/auth';
 import { ArrowDownLeft, ArrowLeftRight, ArrowRight, Landmark, Wallet } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ const bankingFeatures = [
 ];
 
 export function HomePage() {
+  const { user } = useAuth();
   return (
     <main>
       <section aria-labelledby="home-title" className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-16 lg:py-24">
@@ -33,8 +35,8 @@ export function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Button asChild size="lg" className="h-12 rounded-xl px-5 text-base">
-              <Link to="/register">
-                Create a customer account
+              <Link to={user ? dashboards[user.role] : "/register"}>
+                {user ? 'Go to dashboard' : 'Create a customer account'}
                 <ArrowRight className="w-4 h-4" data-icon="inline-end" aria-hidden="true" />
               </Link>
             </Button>
