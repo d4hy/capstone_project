@@ -6,19 +6,19 @@ export type Account = {
     userId: number;
     balance: number;
     status: string;
-}
+};
 
 type AdminSingleAccountProps = {
     account: Account;
-}
+};
 
 function AdminSingleAccount({account}: AdminSingleAccountProps) {
     // Once again this is hard coded but we will need to get it from the logged in user
-    let userRole = "ADMIN";
+    const userRole = "ADMIN";
 
     const buttonPress = useCallback(() => {
         console.log("button pressed");
-    }, [])
+    }, []);
 
     function getButtons(userRole: string) {
         if(account.status == "APPROVED") {
@@ -30,7 +30,7 @@ function AdminSingleAccount({account}: AdminSingleAccountProps) {
                         <Button size="sm" className="w-auto" onClick={buttonPress}>Withdraw</Button>
                         <Button size="sm" className="w-auto" onClick={buttonPress}>Transfer</Button>
                     </>
-                )
+                );
             }
         }
         else if(account.status == "PENDING"){
@@ -41,11 +41,11 @@ function AdminSingleAccount({account}: AdminSingleAccountProps) {
                         <Button size="sm" className="w-auto ml-auto" onClick={buttonPress}>Approve</Button>
                         <Button size="sm" className="w-auto bg-red-500" onClick={buttonPress}>Deny</Button>
                     </>
-                )
+                );
             }
         }
         else {
-            return (<></>)
+            return (<></>);
         }
     }
 
@@ -59,7 +59,7 @@ function AdminSingleAccount({account}: AdminSingleAccountProps) {
             <p>Balance: ${account.balance.toFixed(2)}</p>
             <p>Status: {account.status}</p>
         </li>
-    )
+    );
 }
 
-export default AdminSingleAccount
+export default AdminSingleAccount;

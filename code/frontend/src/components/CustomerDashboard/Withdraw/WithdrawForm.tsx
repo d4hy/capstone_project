@@ -23,14 +23,13 @@ import "../Dashboard/Dashboard";
  * - **balance**: Updated account balance.
  *
  * **useRef**: Automatically focuses the amount input.  
- * **useEffect**: Handles initial focus and real-time validation.
+ * **useEffect**: Handles initial focus and timer cleanup.
  */
 function WithdrawForm() {
   const amountRef = useRef<HTMLInputElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [amount, setAmount] = useState("");
-  const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [accountNumber, setAccountNumber] = useState<number | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
@@ -51,23 +50,16 @@ function WithdrawForm() {
     };
   }, []);
 
-  // Validate amount while user types
-  useEffect(() => {
-    const numericAmount = Number(amount);
-
-    if (amount === "") {
-      setError("");
-    } else if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      setError("Amount must be greater than zero.");
-    } else if (
-      // handle floating-point precision max TWO decimal values. e.g., 0.1 is valid
-      Math.abs(numericAmount * 100 - Math.round(numericAmount * 100)) > 0.000001
-    ) {
-      setError("Maximum two decimal places allowed.");
-    } else {
-      setError("");
+  // Derive validation feedback from the current amount as the user types.
+  const numericAmount = Number(amount);
+  let error = "";
+  if (amount !== "") {
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      error = "Amount must be greater than zero.";
+    } else if (Math.abs(numericAmount * 100 - Math.round(numericAmount * 100)) > 0.000001) {
+      error = "Maximum two decimal places allowed.";
     }
-  }, [amount]);
+  }
 
   async function handleWithdraw(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -112,7 +104,6 @@ function WithdrawForm() {
       // Display success screen
       setSuccess(true);
       setAmount("");
-      setError("");
 
       // Return to initial form after 6.7 seconds
       timeoutRef.current = setTimeout(() => {

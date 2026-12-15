@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react';
 
 import AdminAllAccounts from "@/components/AdminDashboard/Admin sub-components/AdminAllAccounts.tsx";
 import type {Account} from "@/components/AdminDashboard/Admin sub-components/AdminSingleAccount.tsx";
@@ -21,16 +21,21 @@ function AdminDashboard() {
                 'Authorization': `Basic ${btoa(`${username}:${password}`)}`
             }
         });
-        const responseBody = await response.json();
-
-        console.log(responseBody);
-        setAllAccounts(responseBody);
-
-    }, [DB_URL, username, password])
+        if (!response.ok) throw new Error('Could not load accounts.');
+        return response.json() as Promise<Account[]>;
+    }, [DB_URL, username, password]);
 
     useEffect(() => {
+        let active = true;
         void getAllAccounts()
-    }, [getAllAccounts])
+            .then(accounts => { if (active) setAllAccounts(accounts); })
+            .catch(error => { if (active) console.error(error); });
+        return () => { active = false; };
+    }, [getAllAccounts]);
+
+    function refreshAccounts() {
+        void getAllAccounts().then(setAllAccounts).catch(console.error);
+    }
 
 
     return (
@@ -39,10 +44,10 @@ function AdminDashboard() {
                 <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
 
                 <AdminAllAccounts allAccounts={allAccounts}/>
-                <Button size="lg" className="w-full" onClick={getAllAccounts}>Refresh</Button>
+                <Button size="lg" className="w-full" onClick={refreshAccounts}>Refresh</Button>
             </section>
         </main>
-    )
+    );
 }
 
-export default AdminDashboard
+export default AdminDashboard;

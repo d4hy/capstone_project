@@ -19,7 +19,9 @@ Own frontend setup, registration, and the shared Tailwind styling. Lead the brow
 - [x] Extract shared registration fields, validation, and feedback. Document the Tailwind layout, button, field, error, and focus patterns using customer registration as the desktop and mobile example.
 - [x] Build the customer registration form to match `CreateUserRequest` and connect it to `POST /api/v1/customers` with success, validation, and duplicate-username feedback.
 - [x] Build employee registration with the shared form and an authenticated callback for `POST /api/v1/employees`.
-- [ ] Mount `/admin/employees/register` behind Cong's ADMIN route guard, supply the authenticated API client, and have Lukas link to that path from the admin dashboard.
+- [x] Mount `/admin/employees/register` behind Cong's ADMIN route guard and supply the authenticated API client.
+- [ ] Coordinate with Lukas to link `/admin/employees/register` from the admin dashboard.
+- [ ] During the session-based authentication integration, replace the admin dashboard's hardcoded Basic Auth credentials with the session-aware API client. Verify that a signed-in admin can load and refresh accounts and that customers are denied access.
 - [ ] Verify both forms against the capstone database, including successful registration, persistence after restart, duplicate usernames, safe responses, and fixed CUSTOMER/EMPLOYEE roles. Verify rejection of unauthorized employee creation.
   - Both APIs passed these checks against disposable PostgreSQL. The employee screen passed browser checks with mocked responses. Verification through the guarded route against the team's capstone database is pending.
 - [ ] Coordinate a deployed browser smoke test with one check per feature owner. Verify both registration forms through the deployed frontend and review Cong's sign-in screens for consistency with the shared styles.
