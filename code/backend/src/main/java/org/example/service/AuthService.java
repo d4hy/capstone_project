@@ -15,7 +15,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Owns credential validation and hashing independently of HTTP. BasicAuthentication adapts headers
+ * Owns credential validation and hashing independently of HTTP. The Spring Security provider adapts sign-in input
  * to login(), while UserService handles request/response DTOs and customer-information access.
  */
 @Service
@@ -194,7 +194,7 @@ public class AuthService {
     }
 
     /**
-     * Called by BasicAuthentication, not a separate /login route. Missing users and incorrect
+     * Called by the Spring Security authentication provider. Missing users and incorrect
      * passwords produce the same message; verification does not update the stored user.
      */
     @Transactional(readOnly = true)

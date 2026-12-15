@@ -1,10 +1,14 @@
 {
   "info": {
     "name": "Project 1 - Accounts and Admin",
-    "description": "Presentation collection with fixed fictional demo identities. Run reset-demo.sql before repeating. Set adminUsername/adminPassword privately. Database-generated IDs are saved automatically. Request order: three setup requests, live presentation sequence, then additional Q&A checks. During the timed demo, follow only the live sequence.",
+    "description": "Presentation collection with fixed fictional demo identities. Run reset-demo.sql before repeating. Set adminUsername/adminPassword privately. Database-generated IDs are saved automatically. Request order: three setup requests, live presentation sequence, then additional Q&A checks. During the timed demo, follow only the live sequence. The collection pre-request script opens a temporary session as the specified demo user and adds a CSRF header for writes. Requests use No Auth in the Authorization tab.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
     {
       "key": "adminUsername",
       "value": ""
@@ -53,7 +57,7 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/customers",
+        "url": "{{baseUrl}}/api/v1/customers",
         "auth": {
           "type": "noauth"
         },
@@ -99,7 +103,7 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/customers",
+        "url": "{{baseUrl}}/api/v1/customers",
         "auth": {
           "type": "noauth"
         },
@@ -136,21 +140,9 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/employees",
+        "url": "{{baseUrl}}/api/v1/employees",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         },
         "body": {
           "mode": "raw",
@@ -180,21 +172,9 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts",
+        "url": "{{baseUrl}}/api/v1/accounts",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.alice",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -218,21 +198,9 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/jointapply?jointOwnerUsername=demo.p1.bob",
+        "url": "{{baseUrl}}/api/v1/accounts/jointapply?jointOwnerUsername=demo.p1.bob",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.alice",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -256,21 +224,9 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts",
+        "url": "{{baseUrl}}/api/v1/accounts",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.bob",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -294,21 +250,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/applications",
+        "url": "{{baseUrl}}/api/v1/applications",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.staff",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -329,21 +273,9 @@
       "request": {
         "method": "PUT",
         "header": [],
-        "url": "http://localhost:8080/api/v1/applications/{{jointId}}?approve=true",
+        "url": "{{baseUrl}}/api/v1/applications/{{jointId}}?approve=true",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.staff",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -366,21 +298,9 @@
       "request": {
         "method": "PUT",
         "header": [],
-        "url": "http://localhost:8080/api/v1/applications/{{sourceId}}?approve=true",
+        "url": "{{baseUrl}}/api/v1/applications/{{sourceId}}?approve=true",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -403,21 +323,9 @@
       "request": {
         "method": "PUT",
         "header": [],
-        "url": "http://localhost:8080/api/v1/applications/{{destinationId}}?approve=true",
+        "url": "{{baseUrl}}/api/v1/applications/{{destinationId}}?approve=true",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -440,21 +348,9 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts",
+        "url": "{{baseUrl}}/api/v1/accounts",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.alice",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -475,21 +371,9 @@
       "request": {
         "method": "PUT",
         "header": [],
-        "url": "http://localhost:8080/api/v1/applications/{{deniedId}}?approve=false",
+        "url": "{{baseUrl}}/api/v1/applications/{{deniedId}}?approve=false",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -512,21 +396,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{jointId}}/deposit?amount=15",
+        "url": "{{baseUrl}}/api/v1/accounts/{{jointId}}/deposit?amount=15",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.bob",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -549,21 +421,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{jointId}}/withdraw?amount=5",
+        "url": "{{baseUrl}}/api/v1/accounts/{{jointId}}/withdraw?amount=5",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.alice",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -586,21 +446,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts",
+        "url": "{{baseUrl}}/api/v1/accounts",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -621,21 +469,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/deposit?amount=100",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/deposit?amount=100",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -658,21 +494,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/withdraw?amount=10",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/withdraw?amount=10",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -695,21 +519,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/transfer?toAccountId={{destinationId}}&amount=25",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/transfer?toAccountId={{destinationId}}&amount=25",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -730,21 +542,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/customers/{{bobId}}/accounts",
+        "url": "{{baseUrl}}/api/v1/customers/{{bobId}}/accounts",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -765,21 +565,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/deposit?amount=1",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/deposit?amount=1",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.bob",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -801,21 +589,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/deposit?amount=-1",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/deposit?amount=-1",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -837,21 +613,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/withdraw?amount=66",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/withdraw?amount=66",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -873,21 +637,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/close",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/close",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -909,21 +661,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/withdraw?amount=65",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/withdraw?amount=65",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -946,21 +686,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/close",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/close",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -983,21 +711,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/deposit?amount=1",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/deposit?amount=1",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1019,21 +735,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/details",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/details",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.alice",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1056,21 +760,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/applications",
+        "url": "{{baseUrl}}/api/v1/applications",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.alice",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1092,21 +784,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{jointId}}/details",
+        "url": "{{baseUrl}}/api/v1/accounts/{{jointId}}/details",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1129,21 +809,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{jointId}}",
+        "url": "{{baseUrl}}/api/v1/accounts/{{jointId}}",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1164,21 +832,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts",
+        "url": "{{baseUrl}}/api/v1/accounts",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.bob",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1199,21 +855,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{deniedId}}/deposit?amount=10",
+        "url": "{{baseUrl}}/api/v1/accounts/{{deniedId}}/deposit?amount=10",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1235,21 +879,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/close",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/close",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.alice",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1271,21 +903,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/close",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/close",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.staff",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1307,21 +927,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/transfer?toAccountId={{deniedId}}&amount=1",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/transfer?toAccountId={{deniedId}}&amount=1",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1343,21 +951,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/close",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/close",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1380,21 +976,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/withdraw?amount=1",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/withdraw?amount=1",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1416,21 +1000,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{sourceId}}/transfer?toAccountId={{destinationId}}&amount=1",
+        "url": "{{baseUrl}}/api/v1/accounts/{{sourceId}}/transfer?toAccountId={{destinationId}}&amount=1",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1452,21 +1024,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{destinationId}}/transfer?toAccountId={{sourceId}}&amount=1",
+        "url": "{{baseUrl}}/api/v1/accounts/{{destinationId}}/transfer?toAccountId={{sourceId}}&amount=1",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1488,21 +1048,9 @@
       "request": {
         "method": "PUT",
         "header": [],
-        "url": "http://localhost:8080/api/v1/applications/{{sourceId}}?approve=true",
+        "url": "{{baseUrl}}/api/v1/applications/{{sourceId}}?approve=true",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.staff",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanBank123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1520,11 +1068,11 @@
       ]
     },
     {
-      "name": "Missing credentials return Basic challenge",
+      "name": "Missing session returns unauthorized",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts",
+        "url": "{{baseUrl}}/api/v1/accounts",
         "auth": {
           "type": "noauth"
         }
@@ -1536,8 +1084,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
-              "pm.test(\"Basic challenge\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"Basic\"));",
-              "pm.test(\"Exact error detail\", () => pm.expect(pm.response.json().detail).to.eql(\"Valid banking user credentials are required.\"));",
+              "pm.test(\"No HTTP Basic challenge\", () => pm.expect(pm.response.headers.has(\"WWW-Authenticate\")).to.equal(false));",
+              "pm.test(\"Exact error detail\", () => pm.expect(pm.response.json().detail).to.eql(\"Sign in to continue.\"));",
               "pm.test(\"Error body status matches HTTP\", () => pm.expect(pm.response.json().status).to.eql(pm.response.code));"
             ]
           }
@@ -1549,21 +1097,9 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": "http://localhost:8080/api/v1/accounts/{{destinationId}}/deposit?amount=not-money",
+        "url": "{{baseUrl}}/api/v1/accounts/{{destinationId}}/deposit?amount=not-money",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -1579,6 +1115,112 @@
           }
         }
       ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Start from an anonymous Postman session before selecting this request's actor.",
+          "const actors = {",
+          "  \"Register employee as admin\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Alice applies for a personal account\": [\"demo.p1.alice\", \"PostmanBank123!\"],",
+          "  \"Alice applies for a joint account with Bob\": [\"demo.p1.alice\", \"PostmanBank123!\"],",
+          "  \"Bob applies for a personal account\": [\"demo.p1.bob\", \"PostmanBank123!\"],",
+          "  \"Employee lists pending applications\": [\"demo.p1.staff\", \"PostmanBank123!\"],",
+          "  \"Employee approves joint application\": [\"demo.p1.staff\", \"PostmanBank123!\"],",
+          "  \"Admin approves Alice account\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin approves Bob account\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Create application to deny\": [\"demo.p1.alice\", \"PostmanBank123!\"],",
+          "  \"Admin denies application\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Bob deposits into joint account\": [\"demo.p1.bob\", \"PostmanBank123!\"],",
+          "  \"Alice withdraws from shared balance\": [\"demo.p1.alice\", \"PostmanBank123!\"],",
+          "  \"Admin lists all accounts\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin deposits without ownership\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin withdraws without ownership\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin transfers across customers\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin reads Bob accounts and final balances\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Unrelated customer cannot deposit\": [\"demo.p1.bob\", \"PostmanBank123!\"],",
+          "  \"Admin cannot deposit negative money\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin cannot overdraw\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin cannot close a nonzero balance\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin empties account before closure\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin closes via stored procedure\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Closed account rejects admin deposit\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Customer can still read closed history\": [\"demo.p1.alice\", \"PostmanBank123!\"],",
+          "  \"Customer cannot review applications\": [\"demo.p1.alice\", \"PostmanBank123!\"],",
+          "  \"Admin reads joint-account details\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin reads joint owners\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Bob sees joint and personal accounts\": [\"demo.p1.bob\", \"PostmanBank123!\"],",
+          "  \"Admin cannot deposit into denied account\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Customer cannot close\": [\"demo.p1.alice\", \"PostmanBank123!\"],",
+          "  \"Employee cannot close\": [\"demo.p1.staff\", \"PostmanBank123!\"],",
+          "  \"Transfer cannot reach denied account\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Repeated closure remains closed\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Closed account rejects admin withdrawal\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Closed source rejects transfer\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Closed destination rejects transfer\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Employee cannot reopen closed account\": [\"demo.p1.staff\", \"PostmanBank123!\"],",
+          "  \"Malformed amount rejected\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "};",
+          "const actor = actors[pm.info.requestName];",
+          "const isWrite = ![\"GET\", \"HEAD\", \"OPTIONS\"].includes(pm.request.method);",
+          "const api = pm.variables.replaceIn(\"{{baseUrl}}\").replace(/\\/$/, \"\") + \"/api/v1\";",
+          "",
+          "void (async () => {",
+          "  function send(options) {",
+          "    return new Promise((resolve, reject) => {",
+          "      pm.sendRequest(options, (error, response) => error ? reject(error) : resolve(response));",
+          "    });",
+          "  }",
+          "",
+          "  async function readCsrf() {",
+          "    const response = await send({ url: api + \"/csrf\" });",
+          "    if (response.code !== 200) throw new Error(\"CSRF endpoint returned \" + response.code);",
+          "    return response;",
+          "  }",
+          "",
+          "  try {",
+          "    // Postman carries JSESSIONID between scripted calls and the saved request.",
+          "    // A CSRF response without Set-Cookie reused an existing session, so end it first.",
+          "    const initial = await readCsrf();",
+          "    let csrf = initial.json();",
+          "    if (!initial.headers.has(\"Set-Cookie\")) {",
+          "      const logout = await send({",
+          "        url: api + \"/logout\",",
+          "        method: \"POST\",",
+          "        header: { [csrf.headerName]: csrf.token },",
+          "      });",
+          "      if (logout.code !== 204) throw new Error(\"Ending the previous session returned \" + logout.code);",
+          "      if (!actor && !isWrite) return;",
+          "      csrf = (await readCsrf()).json();",
+          "    }",
+          "",
+          "    if (actor) {",
+          "      const [username, password] = actor.map(value => pm.variables.replaceIn(value));",
+          "      const login = await send({",
+          "        url: api + \"/login\",",
+          "        method: \"POST\",",
+          "        header: { [csrf.headerName]: csrf.token },",
+          "        body: { mode: \"urlencoded\", urlencoded: [",
+          "          { key: \"username\", value: username },",
+          "          { key: \"password\", value: password },",
+          "        ] },",
+          "      });",
+          "      if (login.code !== 204) throw new Error(\"Session sign-in returned \" + login.code);",
+          "      if (isWrite) csrf = (await readCsrf()).json();",
+          "    }",
+          "",
+          "    if (isWrite) pm.request.headers.upsert({ key: csrf.headerName, value: csrf.token });",
+          "  } catch (error) {",
+          "    pm.test(\"Prepare the request session\", () => { throw error; });",
+          "    pm.execution.skipRequest();",
+          "  }",
+          "})();"
+        ]
+      }
     }
   ]
 }

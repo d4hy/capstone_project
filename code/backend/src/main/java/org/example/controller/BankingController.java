@@ -5,7 +5,6 @@ import org.example.exception.ValidationException;
 import org.example.exception.UnauthorizedException;
 import org.example.exception.ForbiddenException;
 import org.example.service.BankingService;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -16,13 +15,13 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.math.BigDecimal;
+import java.security.Principal;
 import java.util.List;
 
 /**
@@ -33,104 +32,103 @@ import java.util.List;
 @RequestMapping("/api/v1")
 public class BankingController {
     private final BankingService banking;
-    private final BasicAuthentication authentication;
+    private final CurrentUser currentUser;
 
-    public BankingController(BankingService banking, BasicAuthentication authentication) {
+    public BankingController(BankingService banking, CurrentUser currentUser) {
         this.banking = banking;
-        this.authentication = authentication;
+        this.currentUser = currentUser;
     }
 
     @PostMapping("/accounts")
     public AccountResponse applyForAccount(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-        return AccountResponse.from(banking.applyForAccount(authentication.authenticate(authorization)));
+            Principal principal) {
+        return AccountResponse.from(banking.applyForAccount(currentUser.require(principal)));
     }
 
     @PostMapping("/accounts/jointapply")
     public AccountResponse applyForJointAccount(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @RequestParam String jointOwnerUsername) {
         return AccountResponse.from(banking.applyForJointAccount(
-                authentication.authenticate(authorization), jointOwnerUsername));
+                currentUser.require(principal), jointOwnerUsername));
     }
 
     @GetMapping("/accounts")
     public List<AccountResponse> getMyAccs(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-        return banking.getMyAccounts(authentication.authenticate(authorization)).stream()
+            Principal principal) {
+        return banking.getMyAccounts(currentUser.require(principal)).stream()
                 .map(AccountResponse::from).toList();
     }
 
     /** Preserves Alex's route: this returns owner usernames, rather than an account snapshot. */
     @GetMapping("/accounts/{accountId}")
     public List<String> getAccountOwnerUsernames(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @PathVariable long accountId) {
-        return banking.getAccountOwnerUsernames(authentication.authenticate(authorization), accountId);
+        return banking.getAccountOwnerUsernames(currentUser.require(principal), accountId);
     }
 
     @GetMapping("/accounts/{accountId}/details")
     public AccountResponse getAccount(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @PathVariable long accountId) {
-        return AccountResponse.from(banking.getAccount(authentication.authenticate(authorization), accountId));
+        return AccountResponse.from(banking.getAccount(currentUser.require(principal), accountId));
     }
 
     @PatchMapping("/accounts/{accountId}/close")
     public AccountResponse closeAccount(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @PathVariable long accountId) {
-        return AccountResponse.from(banking.closeAccount(authentication.authenticate(authorization), accountId));
+        return AccountResponse.from(banking.closeAccount(currentUser.require(principal), accountId));
     }
 
     @PatchMapping("/accounts/{accountId}/deposit")
     public AccountResponse deposit(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @PathVariable long accountId, @RequestParam BigDecimal amount) {
-        return AccountResponse.from(banking.deposit(authentication.authenticate(authorization), accountId, amount));
+        return AccountResponse.from(banking.deposit(currentUser.require(principal), accountId, amount));
     }
 
     @PatchMapping("/accounts/{accountId}/withdraw")
     public AccountResponse withdraw(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @PathVariable long accountId, @RequestParam BigDecimal amount) {
-        return AccountResponse.from(banking.withdraw(authentication.authenticate(authorization), accountId, amount));
+        return AccountResponse.from(banking.withdraw(currentUser.require(principal), accountId, amount));
     }
 
     @PatchMapping("/accounts/{accountId}/transfer")
     public void transfer(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @PathVariable long accountId, @RequestParam long toAccountId, @RequestParam BigDecimal amount) {
-        banking.transfer(authentication.authenticate(authorization), accountId, toAccountId, amount);
+        banking.transfer(currentUser.require(principal), accountId, toAccountId, amount);
     }
 
     @GetMapping("/customers/{customerId}/accounts")
     public List<AccountResponse> getCustAccs(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @PathVariable long customerId) {
-        return banking.getCustomerAccounts(authentication.authenticate(authorization), customerId).stream()
+        return banking.getCustomerAccounts(currentUser.require(principal), customerId).stream()
                 .map(AccountResponse::from).toList();
     }
 
     @GetMapping("/applications")
     public List<AccountResponse> getPendingApplications(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-        return banking.getPendingApplications(authentication.authenticate(authorization)).stream()
+            Principal principal) {
+        return banking.getPendingApplications(currentUser.require(principal)).stream()
                 .map(AccountResponse::from).toList();
     }
 
     @PutMapping("/applications/{accountId}")
     public AccountResponse reviewApplication(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @PathVariable long accountId, @RequestParam boolean approve) {
         return AccountResponse.from(banking.reviewApplication(
-                authentication.authenticate(authorization), accountId, approve));
+                currentUser.require(principal), accountId, approve));
     }
 
     @ExceptionHandler(UnauthorizedException.class)
     ResponseEntity<ProblemDetail> handleUnauthorized(UnauthorizedException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .header(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"bank\", charset=\"UTF-8\"")
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage()));
     }
 

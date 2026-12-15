@@ -1,10 +1,14 @@
 {
   "info": {
     "name": "Project 1 - User API",
-    "description": "Presentation collection with fixed fictional demo identities. Run reset-demo.sql before repeating. Set adminUsername/adminPassword privately. Database-generated IDs are saved automatically. Request order: live presentation sequence, then additional Q&A checks. During the timed demo, follow only the live sequence.",
+    "description": "Presentation collection with fixed fictional demo identities. Run reset-demo.sql before repeating. Set adminUsername/adminPassword privately. Database-generated IDs are saved automatically. Request order: live presentation sequence, then additional Q&A checks. During the timed demo, follow only the live sequence. The collection pre-request script opens a temporary session as the specified demo user and adds a CSRF header for writes. Requests use No Auth in the Authorization tab.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
     {
       "key": "customerId",
       "value": ""
@@ -29,7 +33,7 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/customers",
+        "url": "{{baseUrl}}/api/v1/customers",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"demo.p1.customer\",\n  \"password\": \"PostmanTest123!\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Customer\",\n  \"email\": \"postman@example.com\"\n}",
@@ -77,7 +81,7 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/customers",
+        "url": "{{baseUrl}}/api/v1/customers",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"demo.p1.customer\",\n  \"password\": \"PostmanTest123!\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Customer\",\n  \"email\": \"postman@example.com\"\n}",
@@ -115,7 +119,7 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/employees",
+        "url": "{{baseUrl}}/api/v1/employees",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"demo.p1.employee\",\n  \"password\": \"PostmanStaff123!\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Employee\",\n  \"email\": \"postman.staff@example.com\",\n  \"role\": \"ADMIN\"\n}",
@@ -126,19 +130,7 @@
           }
         },
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -165,7 +157,7 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/employees",
+        "url": "{{baseUrl}}/api/v1/employees",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"demo.p1.employee\",\n  \"password\": \"PostmanStaff123!\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Employee\",\n  \"email\": \"postman.staff@example.com\",\n  \"role\": \"ADMIN\"\n}",
@@ -176,19 +168,7 @@
           }
         },
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.customer",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanTest123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -210,21 +190,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/customers",
+        "url": "{{baseUrl}}/api/v1/customers",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.employee",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanStaff123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -246,7 +214,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/customers",
+        "url": "{{baseUrl}}/api/v1/customers",
         "auth": {
           "type": "noauth"
         }
@@ -258,8 +226,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
-              "pm.test(\"Basic challenge returned\", function () { pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"Basic\"); });",
-              "pm.test(\"Exact error detail\", () => pm.expect(pm.response.json().detail).to.eql(\"Valid banking user credentials are required.\"));",
+              "pm.test(\"No HTTP Basic challenge\", () => pm.expect(pm.response.headers.has(\"WWW-Authenticate\")).to.equal(false));",
+              "pm.test(\"Exact error detail\", () => pm.expect(pm.response.json().detail).to.eql(\"Sign in to continue.\"));",
               "pm.test(\"Error body status matches HTTP\", () => pm.expect(pm.response.json().status).to.eql(pm.response.code));"
             ]
           }
@@ -271,21 +239,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/customers/{{customerId}}",
+        "url": "{{baseUrl}}/api/v1/customers/{{customerId}}",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.employee",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanStaff123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -307,21 +263,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/customers/9223372036854775807",
+        "url": "{{baseUrl}}/api/v1/customers/9223372036854775807",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.employee",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanStaff123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -348,7 +292,7 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/customers",
+        "url": "{{baseUrl}}/api/v1/customers",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"ab\",\n  \"password\": \"short\",\n  \"firstName\": \"\",\n  \"lastName\": \"\",\n  \"email\": \"invalid\"\n}",
@@ -386,7 +330,7 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/employees",
+        "url": "{{baseUrl}}/api/v1/employees",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"demo.p1.employee\",\n  \"password\": \"PostmanStaff123!\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Employee\",\n  \"email\": \"postman.staff@example.com\",\n  \"role\": \"ADMIN\"\n}",
@@ -397,19 +341,7 @@
           }
         },
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -436,7 +368,7 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/employees",
+        "url": "{{baseUrl}}/api/v1/employees",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"demo.p1.employee\",\n  \"password\": \"PostmanStaff123!\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Employee\",\n  \"email\": \"postman.staff@example.com\",\n  \"role\": \"ADMIN\"\n}",
@@ -447,19 +379,7 @@
           }
         },
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.employee",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanStaff123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -486,7 +406,7 @@
             "value": "application/json"
           }
         ],
-        "url": "http://localhost:8080/api/v1/employees",
+        "url": "{{baseUrl}}/api/v1/employees",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"demo.p1.employee\",\n  \"password\": \"PostmanStaff123!\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Employee\",\n  \"email\": \"postman.staff@example.com\",\n  \"role\": \"ADMIN\"\n}",
@@ -507,7 +427,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
-              "pm.test(\"Exact error detail\", () => pm.expect(pm.response.json().detail).to.eql(\"Valid banking user credentials are required.\"));",
+              "pm.test(\"Exact error detail\", () => pm.expect(pm.response.json().detail).to.eql(\"Sign in to continue.\"));",
               "pm.test(\"Error body status matches HTTP\", () => pm.expect(pm.response.json().status).to.eql(pm.response.code));"
             ]
           }
@@ -519,21 +439,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/customers",
+        "url": "{{baseUrl}}/api/v1/customers",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -554,21 +462,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/customers/{{customerId}}",
+        "url": "{{baseUrl}}/api/v1/customers/{{customerId}}",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminUsername}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -589,21 +485,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/customers",
+        "url": "{{baseUrl}}/api/v1/customers",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.customer",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanTest123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -625,21 +509,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "http://localhost:8080/api/v1/customers/{{customerId}}",
+        "url": "{{baseUrl}}/api/v1/customers/{{customerId}}",
         "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "demo.p1.customer",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "PostmanTest123!",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         }
       },
       "event": [
@@ -659,21 +531,24 @@
     {
       "name": "Wrong employee password",
       "request": {
-        "method": "GET",
+        "method": "POST",
         "header": [],
-        "url": "http://localhost:8080/api/v1/customers",
+        "url": "{{baseUrl}}/api/v1/login",
         "auth": {
-          "type": "basic",
-          "basic": [
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
             {
               "key": "username",
               "value": "demo.p1.employee",
-              "type": "string"
+              "type": "text"
             },
             {
               "key": "password",
               "value": "definitely-wrong",
-              "type": "string"
+              "type": "text"
             }
           ]
         }
@@ -685,12 +560,90 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
-              "pm.test(\"Exact error detail\", () => pm.expect(pm.response.json().detail).to.eql(\"Valid banking user credentials are required.\"));",
+              "pm.test(\"Exact error detail\", () => pm.expect(pm.response.json().detail).to.eql(\"Invalid username or password.\"));",
               "pm.test(\"Error body status matches HTTP\", () => pm.expect(pm.response.json().status).to.eql(pm.response.code));"
             ]
           }
         }
       ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Start from an anonymous Postman session before selecting this request's actor.",
+          "const actors = {",
+          "  \"Admin registers employee\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Customer cannot register employees\": [\"demo.p1.customer\", \"PostmanTest123!\"],",
+          "  \"Employee lists customers\": [\"demo.p1.employee\", \"PostmanStaff123!\"],",
+          "  \"Employee gets customer personal information\": [\"demo.p1.employee\", \"PostmanStaff123!\"],",
+          "  \"Missing customer\": [\"demo.p1.employee\", \"PostmanStaff123!\"],",
+          "  \"Duplicate employee username\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Employee cannot register employees\": [\"demo.p1.employee\", \"PostmanStaff123!\"],",
+          "  \"Admin lists customers\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Admin gets customer personal information\": [\"{{adminUsername}}\", \"{{adminPassword}}\"],",
+          "  \"Customer cannot list customers\": [\"demo.p1.customer\", \"PostmanTest123!\"],",
+          "  \"Customer cannot read personal information\": [\"demo.p1.customer\", \"PostmanTest123!\"],",
+          "};",
+          "const actor = actors[pm.info.requestName];",
+          "const isWrite = ![\"GET\", \"HEAD\", \"OPTIONS\"].includes(pm.request.method);",
+          "const api = pm.variables.replaceIn(\"{{baseUrl}}\").replace(/\\/$/, \"\") + \"/api/v1\";",
+          "",
+          "void (async () => {",
+          "  function send(options) {",
+          "    return new Promise((resolve, reject) => {",
+          "      pm.sendRequest(options, (error, response) => error ? reject(error) : resolve(response));",
+          "    });",
+          "  }",
+          "",
+          "  async function readCsrf() {",
+          "    const response = await send({ url: api + \"/csrf\" });",
+          "    if (response.code !== 200) throw new Error(\"CSRF endpoint returned \" + response.code);",
+          "    return response;",
+          "  }",
+          "",
+          "  try {",
+          "    // Postman carries JSESSIONID between scripted calls and the saved request.",
+          "    // A CSRF response without Set-Cookie reused an existing session, so end it first.",
+          "    const initial = await readCsrf();",
+          "    let csrf = initial.json();",
+          "    if (!initial.headers.has(\"Set-Cookie\")) {",
+          "      const logout = await send({",
+          "        url: api + \"/logout\",",
+          "        method: \"POST\",",
+          "        header: { [csrf.headerName]: csrf.token },",
+          "      });",
+          "      if (logout.code !== 204) throw new Error(\"Ending the previous session returned \" + logout.code);",
+          "      if (!actor && !isWrite) return;",
+          "      csrf = (await readCsrf()).json();",
+          "    }",
+          "",
+          "    if (actor) {",
+          "      const [username, password] = actor.map(value => pm.variables.replaceIn(value));",
+          "      const login = await send({",
+          "        url: api + \"/login\",",
+          "        method: \"POST\",",
+          "        header: { [csrf.headerName]: csrf.token },",
+          "        body: { mode: \"urlencoded\", urlencoded: [",
+          "          { key: \"username\", value: username },",
+          "          { key: \"password\", value: password },",
+          "        ] },",
+          "      });",
+          "      if (login.code !== 204) throw new Error(\"Session sign-in returned \" + login.code);",
+          "      if (isWrite) csrf = (await readCsrf()).json();",
+          "    }",
+          "",
+          "    if (isWrite) pm.request.headers.upsert({ key: csrf.headerName, value: csrf.token });",
+          "  } catch (error) {",
+          "    pm.test(\"Prepare the request session\", () => { throw error; });",
+          "    pm.execution.skipRequest();",
+          "  }",
+          "})();"
+        ]
+      }
     }
   ]
 }

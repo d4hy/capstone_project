@@ -41,7 +41,20 @@ The application follows controller ? service ? repository using Spring Boot 4.2.
 
 ### Authentication
 
-Protected endpoints use HTTP Basic authentication. Credentials are verified by the PBKDF2 login service on every request; there is no separate login endpoint or login session. Public customer registration requires no authentication. Use HTTPS when exposing the server beyond local development. Request-supplied IDs or role fields never determine the caller's privileges.
+Spring Security manages a server-side session. The login filter verifies the password against the existing PBKDF2 hash. The session stores the user's ID, and later requests resolve the current role from the database before service-level role and ownership checks. The browser keeps the session ID in an `HttpOnly`, `SameSite=Lax` cookie. Sessions expire after 20 idle minutes and end when the backend restarts.
+
+| Method and path | Contract |
+| --- | --- |
+| `GET /api/v1/csrf` | Returns `headerName` and `token`. Keep this response's session cookie and send the token in the named header on writes, including public registration, sign-in, and sign-out. |
+| `POST /api/v1/login` | Accepts `application/x-www-form-urlencoded` fields `username` and `password`. Returns `204` and rotates the session ID on success, or `401` for bad credentials. Fetch a fresh CSRF token before the next write. |
+| `GET /api/v1/me` | Returns `200` with the current user's safe DTO (including `role`), or `401` when there is no authenticated session. React uses this to restore sign-in on reload. |
+| `POST /api/v1/logout` | Accepts the current CSRF token and returns `204` after invalidating the session. Fetch another token before signing in again. |
+
+An unauthenticated protected request with a valid CSRF token (or an ordinary GET) returns `401`. A write with a missing or invalid CSRF token returns `403` before the controller runs. Authentication is handled in the [Spring Security filter chain](../code/backend/src/main/java/org/example/config/SecurityConfig.java). The [React API client](../code/frontend/src/lib/api.ts) reads the CSRF token before each write and lets the browser send the session cookie.
+
+### Same-origin HTTPS deployment
+
+Locally, Vite proxies `/api` to Spring Boot. On AWS, use one CloudFront distribution with the S3 frontend as the default origin and the HTTPS EC2 API endpoint as the origin for `/api/*`. Configure that API behavior to allow all HTTP methods, disable caching, and forward `JSESSIONID`, the `X-CSRF-TOKEN` and `Content-Type` headers, and query parameters used by the banking endpoints. Keep the React route rewrite on the frontend behavior so API errors retain their original status and body. Set `SESSION_COOKIE_SECURE=true` on EC2. Check sign-in, refresh, a CSRF-protected request, and sign-out through the deployed HTTPS URL before the browser demo.
 
 ## Users
 
@@ -70,7 +83,7 @@ Registration JSON:
 }
 ```
 
-Public customer registration always assigns CUSTOMER, even if a caller adds a `role` property. To create an employee, an ADMIN sends the same JSON fields to `POST /api/v1/employees` with HTTP Basic credentials. That endpoint always assigns EMPLOYEE; customers and employees receive 403 (Forbidden), and no request field can grant ADMIN. Usernames are trimmed and lowercased (3-50 letters, digits, underscores, dots, or hyphens). Passwords must contain 8-128 characters and cannot be blank. Names are trimmed and limited to 100 characters; email must be valid and at most 254 characters. Passwords are hashed before persistence.
+Public customer registration always assigns CUSTOMER, even if a caller adds a `role` property. To create an employee, an ADMIN sends the same JSON fields to `POST /api/v1/employees` with their session cookie and CSRF token. That endpoint always assigns EMPLOYEE; customers and employees receive 403 (Forbidden), and no request field can grant ADMIN. Usernames are trimmed and lowercased (3-50 letters, digits, underscores, dots, or hyphens). Passwords must contain 8-128 characters and cannot be blank. Names are trimmed and limited to 100 characters; email must be valid and at most 254 characters. Passwords are hashed before persistence.
 
 Responses contain only `id`, `username`, `firstName`, `lastName`, `email`, and `role`. Passwords, password hashes, and entity/account relationships are excluded.
 
@@ -79,7 +92,7 @@ Responses contain only `id`, `username`, `firstName`, `lastName`, `email`, and `
 | Status | Meaning |
 | --- | --- |
 | `400 (Bad Request)` | Invalid fields, JSON, or customer ID |
-| `401 (Unauthorized)` | Missing/malformed authorization or incorrect credentials; includes Basic challenge |
+| `401 (Unauthorized)` | Missing or expired authenticated session, or unsuccessful sign-in |
 | `403 (Forbidden)` | Authenticated caller lacks EMPLOYEE/ADMIN privileges |
 | `404 (Not Found)` | Customer does not exist, or requested ID belongs to a staff user |
 | `409 (Conflict)` | Username already registered, including a duplicate insert race |
@@ -91,7 +104,7 @@ Errors use JSON Problem Details (`status`, `title`, `detail`). Customer lookups 
 
 Alexander's account endpoints were integrated from `alex-2` commit `1d83f71`, including employee approval and denial. `BankingController` returns flat `AccountResponse` DTOs and handles account errors locally. The integrated API also supports admin operations on all accounts and zero-balance account closure. User registration remains in `UserController`; the overlapping `AuthController` is not included.
 
-All account routes require HTTP Basic credentials. Existing successful account responses use HTTP 200 (OK).
+All account routes require an authenticated session. Mutations also require the CSRF header. Existing successful account responses use HTTP 200 (OK).
 
 ### Endpoints
 
@@ -151,7 +164,7 @@ transfers in either direction, and attempts to approve/reopen the account are re
 | Status | Meaning |
 | --- | --- |
 | `400 (Bad Request)` | Missing/malformed parameters, invalid account/customer IDs, or a banking service rule failure |
-| `401 (Unauthorized)` | Missing/malformed Basic authentication or incorrect credentials; includes a Basic challenge |
+| `401 (Unauthorized)` | Missing or expired authenticated session |
 | `403 (Forbidden)` | Authenticated customer or employee attempts admin-only closure |
 | `500 (Internal Server Error)` | Database failure; SQL and connection details are excluded |
 
@@ -212,7 +225,7 @@ and serialization of a racing deposit behind the closure lock.
 
 ### Postman collections and RDS results
 
-The presentation collections contain literal demo usernames, fictional passwords, and `http://localhost:8080` URLs matching the [presentation script](PROJECT_1_PRESENTATION_SCRIPT.md). Reimport them after updating. There is no demoMode switch. Only private admin credentials and generated database IDs remain variables. You can import [Project_1_Demo.postman_environment.json](postman/Project_1_Demo.postman_environment.json) or create an environment manually with `adminUsername` and private `adminPassword`.
+The presentation collections contain literal demo usernames and fictional passwords matching the [presentation script](PROJECT_1_PRESENTATION_SCRIPT.md). The default `baseUrl` is `http://localhost:8080`. Reimport the collections after updating. Their pre-request scripts sign in as the selected demo actor and attach the session cookie and CSRF header. Import [Project_1_Demo.postman_environment.json](postman/Project_1_Demo.postman_environment.json) or set `adminUsername` and private `adminPassword` in an environment.
 
 Before repeating, execute [reset-demo.sql](postman/reset-demo.sql) in DBeaver against the Project 1 database. It deletes only the five fixed demo users and their accounts, preserves unrelated records and the master admin, and refuses unexpected identities or shared non-demo ownership. It clears unfinished transactions first; finish other SQL work on that connection before running it. Check Output for `Demo reset complete` and the removed counts.
 

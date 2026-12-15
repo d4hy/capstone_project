@@ -9,7 +9,6 @@ import org.example.exception.NotFoundException;
 import org.example.exception.UnauthorizedException;
 import org.example.exception.ValidationException;
 import org.example.service.UserService;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -20,11 +19,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.security.Principal;
 import java.util.List;
 
 /**
@@ -37,11 +36,11 @@ import java.util.List;
 @RequestMapping("/api/v1")
 public class UserController {
     private final UserService users;
-    private final BasicAuthentication authentication;
+    private final CurrentUser currentUser;
 
-    public UserController(UserService users, BasicAuthentication authentication) {
+    public UserController(UserService users, CurrentUser currentUser) {
         this.users = users;
-        this.authentication = authentication;
+        this.currentUser = currentUser;
     }
 
     /**
@@ -55,13 +54,12 @@ public class UserController {
 
     /**
      * EMPLOYEE and ADMIN can list every CUSTOMER; there is no assigned-customer filter.
-     * required=false lets missing credentials reach our helper and produce 401 rather than
-     * Spring's missing-header 400. Authenticated customers receive 403.
+     * Spring Security requires a session. Authenticated customers receive 403.
      */
     @GetMapping("/customers")
     public ResponseEntity<List<UserResponse>> listAllCustomerPersonalInformation(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-        return ResponseEntity.ok(users.listAllCustomerPersonalInformation(authentication.authenticate(authorization)));
+            Principal principal) {
+        return ResponseEntity.ok(users.listAllCustomerPersonalInformation(currentUser.require(principal)));
     }
 
     /**
@@ -70,9 +68,9 @@ public class UserController {
      */
     @GetMapping("/customers/{customerId}")
     public ResponseEntity<UserResponse> getCustomerPersonalInformation(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @PathVariable long customerId) {
-        return ResponseEntity.ok(users.getCustomerPersonalInformation(authentication.authenticate(authorization), customerId));
+        return ResponseEntity.ok(users.getCustomerPersonalInformation(currentUser.require(principal), customerId));
     }
 
     /**
@@ -83,10 +81,10 @@ public class UserController {
      */
     @PostMapping("/employees")
     public ResponseEntity<UserResponse> registerEmployee(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            Principal principal,
             @Valid @RequestBody CreateUserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(users.registerEmployee(authentication.authenticate(authorization), request));
+                .body(users.registerEmployee(currentUser.require(principal), request));
     }
 
     /** Returns 409 (Conflict) when registration uses a username that already exists. */
@@ -125,13 +123,11 @@ public class UserController {
     }
 
     /**
-     * Returns 401 (Unauthorized) for missing, malformed, or incorrect credentials.
-     * WWW-Authenticate tells clients to use Basic authentication when retrying.
+     * Returns 401 if the user behind an authenticated session no longer exists.
      */
     @ExceptionHandler(UnauthorizedException.class)
     ResponseEntity<ProblemDetail> handleUnauthorized(UnauthorizedException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .header(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"bank\", charset=\"UTF-8\"")
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage()));
     }
 

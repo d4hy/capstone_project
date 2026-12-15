@@ -5,7 +5,7 @@ import org.example.entity.UserEntity;
 import org.example.service.BankingService;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
-import org.springframework.http.HttpHeaders;
+import java.security.Principal;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -20,15 +20,16 @@ class BankingControllerExceptionTest {
     @Test
     void persistenceFailureIsHandledLocallyWithoutExposingDatabaseDetails() throws Exception {
         BankingService banking = mock(BankingService.class);
-        BasicAuthentication authentication = mock(BasicAuthentication.class);
+        CurrentUser currentUser = mock(CurrentUser.class);
+        Principal principal = () -> "alice";
         UserEntity customer = new UserEntity(1, "alice", "unused-hash", "Alice", "Baker",
                 "alice@example.com", Role.CUSTOMER);
-        when(authentication.authenticate("test-auth")).thenReturn(customer);
+        when(currentUser.require(principal)).thenReturn(customer);
         when(banking.getMyAccounts(customer)).thenThrow(
                 new DataAccessResourceFailureException("Database unavailable: password=database-secret"));
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BankingController(banking, authentication)).build();
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BankingController(banking, currentUser)).build();
 
-        mvc.perform(get("/api/v1/accounts").header(HttpHeaders.AUTHORIZATION, "test-auth"))
+        mvc.perform(get("/api/v1/accounts").principal(principal))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.detail").value("The request could not be completed."))
                 .andExpect(content().string(not(containsString("database-secret"))))
