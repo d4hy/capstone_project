@@ -59,7 +59,11 @@ function DepositForm() {
       setError("");
     } else if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
       setError("Amount must be greater than zero.");
-    } else if (Math.round(numericAmount * 100) !== numericAmount * 100) {
+    }
+    // handle floating-point precision max TWO decimal values. e.g., 0.1 is valid
+    else if (
+      Math.abs(numericAmount * 100 - Math.round(numericAmount * 100)) > 0.000001
+    ) {
       setError("Maximum two decimal places allowed.");
     } else {
       setError("");
