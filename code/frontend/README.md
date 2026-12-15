@@ -21,15 +21,49 @@ Routes live in [src/App.tsx](src/App.tsx) and screens live in `src/pages/`. Prod
 ## Work with styles and components
 
 - Use shared Tailwind color utilities such as `bg-background`, `bg-card`, and `text-primary`. The green palette for both modes lives in [src/index.css](src/index.css).
+- Use `container` to align wide content with the navbar. Banking features uses it on an inner wrapper so the section background spans the viewport. The hero and navbar set the same width and side padding directly.
+- For a narrow standalone form, use `mx-auto max-w-lg px-6` to center the content in a smaller column, as on the [customer registration page](src/pages/CustomerRegistrationPage.tsx).
 - Open `/theme-preview` to see the palette and components. The navbar toggle applies the mode across the app and remembers your choice in this browser.
-- Import shared UI components from `@/components/ui`. The `@/` alias points to `src/`.
-- Run the component generator from `code/frontend/`. For example, add a text input when a form needs it:
+- Import shared UI components such as `Button`, `Input`, and `Label` from `@/components/ui`. Match each label's `htmlFor` to its input's `id`. The `@/` alias points to `src/`.
+- Run the component generator from `code/frontend/` when you need another component:
 
 ```powershell
-npx shadcn add input
+npx shadcn add separator
 ```
 
 Review and commit generated component files along with any dependency updates.
+
+### Choose a theme token
+
+The tokens in [`src/index.css`](src/index.css) describe what a color is used for. Use the Tailwind classes below so your component picks up the correct colors in both modes.
+
+Use `bg-background` for the default page surface and `text-foreground` for the text and icons on it. The same pairing applies to other surfaces, such as `bg-card` with `text-card-foreground`. These names describe the colors' intended roles. Tailwind's `bg-` and `text-` prefixes determine which CSS property gets the color.
+
+In `@theme inline`, `--color-border: var(--border)` registers a Tailwind color named `border`. In `border-border`, the first `border-` sets the CSS property `border-color`, and the second `border` selects the color. Use `border border-border` to set both the border width and its theme color.
+
+| Use case | Tailwind classes |
+| --- | --- |
+| Regular page background and default text | `bg-background text-foreground` |
+| A contained panel, such as registration or an account summary | `bg-card text-card-foreground` |
+| A floating surface, such as a dropdown or popover | `bg-popover text-popover-foreground` |
+| A highlighted content panel, such as the home page's sample account overview | `bg-featured text-featured-foreground` |
+| The main action on a screen, such as creating a customer account | `bg-primary text-primary-foreground`. The shared `Button` uses these by default. |
+| A supporting action or secondary surface | `bg-secondary text-secondary-foreground` |
+| A subdued surface or supporting text, such as a field hint or caption | `bg-muted text-muted-foreground`. Use `text-muted-foreground` on its own for supporting text on a page or card. |
+| A subtle highlight for selected items, hover states, or icon backgrounds | `bg-accent text-accent-foreground` |
+| Validation errors or destructive actions, such as closing an account | `text-destructive` for error text or `<Button variant="destructive">` for actions. |
+| A card outline or separator | `border border-border` for an outline, or `border-t border-border` for a separator. |
+| A form input outline | `border border-input` |
+| A visible keyboard focus indicator | `focus-visible:ring-2 focus-visible:ring-ring` |
+| Distinct data series in a chart | `fill-chart-1` through `fill-chart-5` for SVG fills, or `var(--chart-1)` through `var(--chart-5)` for a chart library that accepts CSS colors. |
+| Consistent corner rounding | `rounded-lg` uses the base `--radius`. Use `rounded-md` for tighter corners and `rounded-xl` for larger ones. |
+
+```tsx
+<section className="rounded-lg border border-border bg-card p-4 text-card-foreground">
+  <h2 className="font-semibold">Account details</h2>
+  <p className="text-sm text-muted-foreground">View your balance and recent activity.</p>
+</section>
+```
 
 ### Read or change the theme
 
@@ -48,6 +82,14 @@ function ThemeButton() {
   )
 }
 ```
+
+### Reuse the registration form
+
+[`RegistrationForm`](src/components/RegistrationForm.tsx) provides the five `CreateUserRequest` fields, validation, focus styles, and submission feedback. The page supplies a `submitRegistration` callback that receives the validated request and returns the API's `Response`. The page also provides the success message.
+
+See [`CustomerRegistrationPage`](src/pages/CustomerRegistrationPage.tsx) for an example that posts to `/api/v1/customers`. Open `/register` on desktop to see the name fields side by side, or on mobile to see them stacked.
+
+The planned admin dashboard link is `/admin/employees/register`. That route becomes available once [`EmployeeRegistrationPage`](src/pages/EmployeeRegistrationPage.tsx) is mounted under the ADMIN route guard. Pass the shared authenticated API client as `authenticatedFetch`. The client must return the API response so the form can handle validation, duplicate usernames, and access errors. The page sends the five registration fields to `POST /api/v1/employees`, and the backend assigns the EMPLOYEE role.
 
 ## Verify changes
 

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 function DepositForm() {
 
   const inputClass =
-    'w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+    'w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
   return (
     <main className="mx-auto max-w-lg px-6 py-12">
@@ -47,7 +47,7 @@ function DepositForm() {
         </form>
       </section>
     </main>
-  )
+  );
 }
 
-export default DepositForm
+export default DepositForm;

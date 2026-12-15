@@ -1,6 +1,6 @@
-import { ArrowDownLeft, ArrowLeftRight, ArrowRight, Landmark, Wallet } from 'lucide-react'
-import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { ArrowDownLeft, ArrowLeftRight, ArrowRight, Landmark, Wallet } from 'lucide-react';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 
 const bankingFeatures = [
   {
@@ -18,7 +18,7 @@ const bankingFeatures = [
     description: 'Deposit, withdraw, or transfer funds between eligible accounts.',
     icon: ArrowLeftRight,
   },
-]
+];
 
 export function HomePage() {
   return (
@@ -35,7 +35,7 @@ export function HomePage() {
             <Button asChild size="lg" className="h-12 rounded-xl px-5 text-base">
               <Link to="/register">
                 Create a customer account
-                <ArrowRight className="size-4" data-icon="inline-end" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4" data-icon="inline-end" aria-hidden="true" />
               </Link>
             </Button>
             <a href="#banking-features" className="text-sm font-medium text-muted-foreground hover:underline">
@@ -44,10 +44,11 @@ export function HomePage() {
           </div>
         </div>
 
-        <figure className="relative isolate overflow-hidden rounded-[2rem] bg-featured px-6 py-8 text-featured-foreground sm:px-10 sm:py-10">
-          <div aria-hidden="true" className="pointer-events-none absolute -top-42 -right-32 -z-10 size-96 rounded-full border border-current opacity-15" />
+        <figure className="relative isolate overflow-hidden rounded-4xl bg-featured px-6 py-8 text-featured-foreground sm:px-10 sm:py-10">
+          {/* The empty div draws a decorative circle with its rounded border. */}
+          <div aria-hidden="true" className="pointer-events-none absolute -top-42 -right-32 -z-10 w-96 h-96 rounded-full border border-current opacity-15" />
           <figcaption className="mb-5 flex items-center gap-2 text-sm font-medium text-featured-foreground/85">
-            <span aria-hidden="true" className="size-2 rounded-full bg-current" />
+            <span aria-hidden="true" className="w-2 h-2 rounded-full bg-current" />
             Sample account overview
           </figcaption>
           <dl className="rounded-2xl border border-featured-foreground/10 bg-featured-foreground/5 p-5 dark:border-featured-foreground/20 dark:bg-featured-foreground/10 sm:p-6">
@@ -56,15 +57,15 @@ export function HomePage() {
           </dl>
           <ul aria-label="Sample transactions" className="mt-3 divide-y divide-border rounded-2xl bg-card px-4 text-card-foreground sm:px-5">
             <li className="flex items-center gap-3 py-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-                <ArrowDownLeft className="size-4" aria-hidden="true" />
+              <span className="grid w-9 h-9 shrink-0 items-center justify-items-center rounded-lg bg-accent text-accent-foreground">
+                <ArrowDownLeft className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="flex-1 text-sm font-medium">Deposit</span>
               <span className="text-sm font-semibold tabular-nums text-accent-foreground">+$750.00</span>
             </li>
             <li className="flex items-center gap-3 py-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
-                <ArrowLeftRight className="size-4" aria-hidden="true" />
+              <span className="grid w-9 h-9 shrink-0 items-center justify-items-center rounded-lg bg-muted text-muted-foreground">
+                <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="flex-1 text-sm font-medium">Transfer</span>
               <span className="text-sm font-semibold tabular-nums">−$125.00</span>
@@ -74,12 +75,12 @@ export function HomePage() {
       </section>
 
       <section id="banking-features" aria-labelledby="features-title" className="border-t border-border bg-card text-card-foreground">
-        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+        <div className="container py-10 sm:py-14">
           <h2 id="features-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">Banking features</h2>
           <ul className="mt-6 grid gap-4 md:grid-cols-3">
             {bankingFeatures.map(({ title, description, icon: Icon }) => (
               <li key={title} className="rounded-2xl border border-border p-5">
-                <Icon className="mb-3 size-5 text-accent-foreground" aria-hidden="true" />
+                <Icon className="mb-3 w-5 h-5 text-accent-foreground" aria-hidden="true" />
                 <h3 className="font-semibold">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
               </li>
@@ -88,5 +89,5 @@ export function HomePage() {
         </div>
       </section>
     </main>
-  )
+  );
 }
