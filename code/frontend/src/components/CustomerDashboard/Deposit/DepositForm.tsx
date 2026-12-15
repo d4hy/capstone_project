@@ -1,5 +1,10 @@
 
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { BASE_URL } from "@/config/api";
+
+import { Input } from "@/components/ui/input";
+import { CheckCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import "./DepositForm.css";
 
@@ -22,21 +27,31 @@ import "./DepositForm.css";
  */
 function DepositForm() {
   const amountRef = useRef<HTMLInputElement>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const [amount, setAmount] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
-  const [accountNumber, setAccountNumber] = useState("");
+  const [accountNumber, setAccountNumber] = useState<number | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const accountId = 4;
   const username = "emma";
   const password = "PostmanBank123!";
 
+  // Focus amount input when component loads
   useEffect(() => {
     amountRef.current?.focus();
+
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
   }, []);
 
-  // Listen for changes while typing
+  // Validate amount while user types
   useEffect(() => {
     const numericAmount = Number(amount);
 
@@ -56,7 +71,7 @@ function DepositForm() {
 
     const numericAmount = Number(amount);
 
-    // Validate
+    // Validate before submitting
     if (
       !amount ||
       !Number.isFinite(numericAmount) ||
@@ -66,10 +81,11 @@ function DepositForm() {
       return;
     }
 
+    setLoading(true);
 
     try {
       const response = await fetch(
-        `http://localhost:8080/api/v1/accounts/${accountId}/deposit?amount=${numericAmount}`,
+        `${BASE_URL}/accounts/${accountId}/deposit?amount=${numericAmount}`,
         {
           method: "PATCH",
           headers: {
@@ -82,24 +98,21 @@ function DepositForm() {
 
       if (!response.ok) {
         console.error("Deposit failed:", data);
-        alert(`${data.detail} ${data.title}`|| "Deposit failed.");
+        alert(data.detail || data.title || "Deposit failed.");
         return;
       }
 
-      // Only show success AFTER backend confirms deposit
-      console.log("Deposit successful:", data);
-
-
+      // Store updated account information
       setAccountNumber(data.id);
       setBalance(data.balance);
 
-
+      // Display success screen
       setSuccess(true);
       setAmount("");
       setError("");
 
-      // Reset form after 3 seconds
-      setTimeout(() => {
+      // Return to initial form after 6.7 seconds
+      timeoutRef.current = setTimeout(() => {
         setSuccess(false);
         amountRef.current?.focus();
       }, 6700);
@@ -107,84 +120,96 @@ function DepositForm() {
     } catch (error) {
       console.error("Error processing deposit:", error);
       alert("Unable to connect to the server.");
+    } finally {
+      setLoading(false);
     }
   }
 
-  const inputClass =
-    "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
   return (
-  <main className="mx-auto max-w-lg px-6 py-12">
-    <section className="rounded-xl border bg-card p-6 text-card-foreground">
+    <main className="mx-auto max-w-lg px-6 py-12">
+      <section className="rounded-xl border bg-card p-6 text-card-foreground">
 
-      {success ? (
-        <div className="py-8 text-center">
-          <h2 className="text-2xl font-semibold text-green-600">
-            Deposit Successful!
-          </h2>
+        {success ?
+        // temporarily hide the DEPOSIT form after a successful desposit and display the following message.
+        (
+          <div className="py-8 text-center">
+            <CheckCircle className="mx-auto mb-3 h-12 w-12 text-green-600" />
 
-          <p className="mt-3 text-sm text-muted-foreground">
-            Account Number: {accountNumber}
-          </p>
+            <h2 className="text-2xl font-semibold text-green-600">
+              Deposit Successful!
+            </h2>
 
-          <p className="mt-2 text-lg font-semibold">
-            New Balance: ${balance?.toLocaleString("en-US", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2
-            })}
-          </p>
-        </div>
-      ) : (
-        <>
-          <h2 className="text-2xl font-semibold">
-            Make a Deposit
-          </h2>
-
-          <form className="mt-6 space-y-4" onSubmit={handleDeposit}>
-            <div>
-              <label
-                htmlFor="amount"
-                className="mb-1.5 block text-sm font-medium"
-              >
-                Amount
-              </label>
-
-              <input
-                ref={amountRef}
-                id="amount"
-                name="amount"
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                required
-                placeholder="Enter amount"
-                className={inputClass}
-              />
-            </div>
-
-            <p>
-              Deposit amount: ${!error && amount ? amount : "0.00"}
+            <p className="mt-3 text-sm text-muted-foreground">
+              Account Number: {accountNumber}
             </p>
 
-            {error && (
-              <p className="text-sm text-red-500">
-                {error}
-              </p>
-            )}
+            <p className="mt-2 text-lg font-semibold">
+              New Balance: ${balance?.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              })}
+            </p>
+          </div>
+        )
+        :
+        
+        // Deposit form
+        (
+          <>
+            <h2 className="text-2xl font-semibold">
+              Make a Deposit
+            </h2>
 
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full"
-              disabled={!!error || !amount}
-            >
-              Deposit
-            </Button>
-          </form>
-        </>
-      )}
+            <form className="mt-6 space-y-4" onSubmit={handleDeposit}>
+              <div>
+                <Label htmlFor="amount" className="mb-2 block">
+                  Amount
+                </Label>
+
+                <Input
+                  ref={amountRef}
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  required
+                  placeholder="Enter amount"
+                  aria-invalid={!!error}
+                  aria-describedby={error ? "amount-error" : undefined}
+                />
+              </div>
+
+              <p className="text-sm font-medium">
+                Deposit amount: ${!error && amount
+                  ? Number(amount).toFixed(2)
+                  : "0.00"}
+              </p>
+
+              {error && (
+                <p
+                  id="amount-error"
+                  className="text-sm text-red-500"
+                >
+                  {error}
+                </p>
+              )}
+
+
+              {/* disable button for any invalid user input */}
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={loading || !!error || !amount}
+              >
+                {loading ? "Processing..." : "Deposit"}
+              </Button>
+            </form>
+          </>
+        )}
 
       </section>
     </main>
@@ -192,4 +217,3 @@ function DepositForm() {
 }
 
 export default DepositForm;
-
