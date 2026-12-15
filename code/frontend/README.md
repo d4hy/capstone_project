@@ -21,7 +21,7 @@ Routes live in [src/App.tsx](src/App.tsx) and screens live in `src/pages/`. Prod
 ## Work with styles and components
 
 - Use shared Tailwind color utilities such as `bg-background`, `bg-card`, and `text-primary`. The green palette for both modes lives in [src/index.css](src/index.css).
-- Use `container` to align wide content with the navbar. The homepage hero uses it on the section itself, and Banking features uses it on an inner wrapper so the section background spans the viewport.
+- Use `container` to align wide content with the navbar. Banking features uses it on an inner wrapper so the section background spans the viewport. The hero and navbar set the same width and side padding directly.
 - For a narrow standalone form, use `mx-auto max-w-lg px-6` to center the content in a smaller column, as on the [customer registration page](src/pages/CustomerRegistrationPage.tsx).
 - Open `/theme-preview` to see the palette and components. The navbar toggle applies the mode across the app and remembers your choice in this browser.
 - Import shared UI components such as `Button`, `Input`, and `Label` from `@/components/ui`. Match each label's `htmlFor` to its input's `id`. The `@/` alias points to `src/`.
