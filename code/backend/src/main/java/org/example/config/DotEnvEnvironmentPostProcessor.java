@@ -45,9 +45,6 @@ public class DotEnvEnvironmentPostProcessor implements EnvironmentPostProcessor 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
         Path file = Path.of(".env");
-        if (!Files.exists(file)) {
-            file = Path.of("code", "backend", ".env");
-        }
         if (Files.isRegularFile(file)) {
             // Keep .env below process-environment and other existing property sources.
             environment.getPropertySources().addLast(new MapPropertySource("localDotEnv",
