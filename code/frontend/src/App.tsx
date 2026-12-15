@@ -1,6 +1,7 @@
 import { Navbar } from '@/components/Navbar'
 import { CustomerRegistrationPage } from '@/pages/CustomerRegistrationPage'
 import { HomePage } from '@/pages/HomePage'
+import { LoginPage } from '@/pages/Login'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { ThemePreviewPage } from '@/pages/ThemePreviewPage'
 import { BrowserRouter, Route, Routes } from 'react-router'
@@ -17,6 +18,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/register" element={<CustomerRegistrationPage />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/theme-preview" element={<ThemePreviewPage />} />
         <Route path="*" element={<NotFoundPage />} />
 

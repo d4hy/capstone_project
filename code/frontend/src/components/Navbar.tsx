@@ -21,6 +21,10 @@ export function Navbar() {
             <NavLink to="/register" className="aria-[current=page]:bg-accent">Register</NavLink>
           </Button>
 
+          <Button asChild variant="ghost">
+            <NavLink to="/login" className="aria-[current=page]:bg-accent">Login</NavLink>
+          </Button>
+
           {/* juan's component */}
           <Button asChild variant="ghost">
             <NavLink to="/dashboard" className="aria-[current=page]:bg-accent">Dashboard</NavLink>
