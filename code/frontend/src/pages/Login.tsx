@@ -32,9 +32,17 @@ export function LoginPage() {
       if (!await signIn(username, password, controller.signal)) {
         setError('Incorrect username or password.');
       }
-    } catch {
-      if (!controller.signal.aborted) setError('Login is unavailable right now. Try again later.');
-    } finally {
+    } catch (err) {
+    if (!controller.signal.aborted) {
+        console.error('Login failed:', err);
+
+        setError(
+            err instanceof Error
+                ? err.message
+                : 'An unexpected login error occurred.'
+        );
+    }
+} finally {
       pending.current = null;
       setIsSubmitting(false);
     }
