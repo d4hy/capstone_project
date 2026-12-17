@@ -15,7 +15,6 @@ import AdminDashboard from "@/components/AdminDashboard/AdminDashboardPage.tsx";
 
 import { AuthProvider } from '@/context/AuthProvider';
 import { dashboards, useAuth, type Role } from '@/context/auth';
-import { EmployeeDashboard } from '@/pages/EmployeeDashboard';
 import EmployeeDashboardPage from './pages/EmployeeDashboardPage';
 import { EmployeeRegistrationPage } from '@/pages/EmployeeRegistrationPage';
 
@@ -49,9 +48,6 @@ function AppRoutes() {
         <Route element={<RequireRole role="EMPLOYEE" />}>
             <Route path={dashboards.EMPLOYEE} element={<EmployeeDashboardPage />}/>
         </Route>
-            
-        {/* Lukas's Routes --> AdminDashboard */}
-        <Route path="/adminDashboard" element={<AdminDashboard/>} />
 
       {/* Lukas's Routes --> AdminDashboard */}
       <Route element={<RequireRole role="ADMIN" />}>

@@ -1,5 +1,3 @@
-import {useAuth} from '@/context/auth';
-
 export type Account = {
     id: number;
     userId: number;
