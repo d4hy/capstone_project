@@ -34,6 +34,14 @@ function Dashboard() {
             </Link>
           </Button>
 
+         <Button asChild variant="outline" size="lg" className="w-full">
+            <Link to="/accounts/apply">
+              Apply to individual account
+            </Link>
+          </Button>
+
+          
+
         </div>
       </section>
     </main>
