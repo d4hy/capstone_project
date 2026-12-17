@@ -30,7 +30,11 @@ async function resolveRole(authorization: string, signal: AbortSignal): Promise<
   if (accounts.status === 200 && applications.status === 400) return 'CUSTOMER';
   if (accounts.status === 400 && applications.status === 200) return 'EMPLOYEE';
   if (accounts.status === 200 && applications.status === 200) return 'ADMIN';
-  throw new Error('Could not determine dashboard permissions');
+  throw new Error(
+    `Could not determine dashboard permissions. ` +
+    `Accounts: HTTP ${accounts.status}, ` +
+    `Applications: HTTP ${applications.status}`
+);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
