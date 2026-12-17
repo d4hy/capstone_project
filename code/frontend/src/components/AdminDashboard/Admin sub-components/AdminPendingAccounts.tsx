@@ -3,7 +3,7 @@ function AdminPendingAccounts() {
         <div>
             <p>Pending accounts</p>
         </div>
-    )
+    );
 }
 
-export default AdminPendingAccounts
+export default AdminPendingAccounts;
