@@ -16,6 +16,7 @@ import AdminDashboard from "@/components/AdminDashboard/AdminDashboardPage.tsx";
 import { AuthProvider } from '@/context/AuthProvider';
 import { dashboards, useAuth, type Role } from '@/context/auth';
 import { EmployeeDashboard } from '@/pages/EmployeeDashboard';
+import EmployeeDashboardPage from './pages/EmployeeDashboardPage';
 import { EmployeeRegistrationPage } from '@/pages/EmployeeRegistrationPage';
 
 function RequireRole({ role }: { role: Role }) {
@@ -44,15 +45,15 @@ function AppRoutes() {
         <Route path="/withdraw" element={<WithdrawForm />} />
       </Route>
 
-        {/*Stephen's Routes */}
-        <Route path ="/employee" element={<EmployeeDashboardPage/>}/>
-        
+        {/* Stephen's Routes */}
+        <Route element={<RequireRole role="EMPLOYEE" />}>
+            <Route path={dashboards.EMPLOYEE} element={<EmployeeDashboardPage />}/>
+        </Route>
+            
         {/* Lukas's Routes --> AdminDashboard */}
         <Route path="/adminDashboard" element={<AdminDashboard/>} />
 
         
-
-      </Routes>
       <Route element={<RequireRole role="EMPLOYEE" />}>
         <Route path={dashboards.EMPLOYEE} element={<EmployeeDashboard />} />
       </Route>

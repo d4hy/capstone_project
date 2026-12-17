@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-
+import { useAuth } from '@/context/auth';
 import {
     getPendingApplications,
     reviewApplication,
@@ -13,6 +13,7 @@ function EmployeeDashboardPage() {
     const [processingId, setProcessingId] = useState<number | null>(null);
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
+    const {authenticatedFetch} = useAuth();
 
     // Retrieve all pending account applications
     const loadApplications = useCallback(async () => {
@@ -20,7 +21,7 @@ function EmployeeDashboardPage() {
         setError('');
 
         try {
-            const applications = await getPendingApplications();
+            const applications = await getPendingApplications(authenticatedFetch);
             setPendingApplications(applications);
         } catch (err) {
             setError(
@@ -40,7 +41,7 @@ function EmployeeDashboardPage() {
         setMessage('');
 
         try {
-            await reviewApplication(accountId, approve);
+            await reviewApplication(authenticatedFetch, accountId, approve);
 
             setMessage(
                 `Application for account #${accountId} has been ${
@@ -64,7 +65,7 @@ function EmployeeDashboardPage() {
     // Load applications when the dashboard first opens
     useEffect(() => {
         void loadApplications();
-    }, [loadApplications]);
+    }, [authenticatedFetch]);
 
     return (
         <main className="mx-auto max-w-none px-6 py-12">
