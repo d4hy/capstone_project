@@ -15,8 +15,9 @@ import AdminDashboard from "@/components/AdminDashboard/AdminDashboardPage.tsx";
 
 import { AuthProvider } from '@/context/AuthProvider';
 import { dashboards, useAuth, type Role } from '@/context/auth';
-import EmployeeDashboardPage from './pages/EmployeeDashboardPage';
 import { EmployeeRegistrationPage } from '@/pages/EmployeeRegistrationPage';
+import EmployeeDashboardPage from './pages/EmployeeDashboardPage';
+import ViewMyAccounts from './components/CustomerDashboard/ViewAccounts/ViewAccounts';
 
 function RequireRole({ role }: { role: Role }) {
   const { user } = useAuth();
@@ -42,6 +43,12 @@ function AppRoutes() {
         <Route path="/deposit" element={<DepositForm />} />
         <Route path="/transfer" element={<FransferFromAtoB/>} />
         <Route path="/withdraw" element={<WithdrawForm />} />
+        <Route path="/accounts" element={<ViewMyAccounts/>} />
+
+
+
+
+
       </Route>
 
         {/* Stephen's Routes */}

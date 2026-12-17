@@ -29,8 +29,8 @@ function Dashboard() {
           </Button>
 
          <Button asChild variant="outline" size="lg" className="w-full">
-            <Link to="/transfer">
-              Transfer
+            <Link to="/accounts">
+              View my accounts
             </Link>
           </Button>
 
