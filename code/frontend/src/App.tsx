@@ -53,11 +53,6 @@ function AppRoutes() {
         {/* Lukas's Routes --> AdminDashboard */}
         <Route path="/adminDashboard" element={<AdminDashboard/>} />
 
-        
-      <Route element={<RequireRole role="EMPLOYEE" />}>
-        <Route path={dashboards.EMPLOYEE} element={<EmployeeDashboard />} />
-      </Route>
-
       {/* Lukas's Routes --> AdminDashboard */}
       <Route element={<RequireRole role="ADMIN" />}>
         <Route path={dashboards.ADMIN} element={<AdminDashboard/>} />

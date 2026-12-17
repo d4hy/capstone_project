@@ -30,7 +30,7 @@ export async function reviewApplication(
     approve: boolean
 ): Promise<void> {
     const response = await authenticatedFetch(
-        '/api/v1/applications/${accountId}?approve=${approve}',
+        `/api/v1/applications/${accountId}?approve=${approve}`,
         {
             method: 'PUT',
         }
