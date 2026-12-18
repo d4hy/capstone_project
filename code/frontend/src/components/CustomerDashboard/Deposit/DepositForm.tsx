@@ -1,12 +1,12 @@
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { BASE_URL } from "@/config/api";
 
 import { Input } from "@/components/ui/input";
 import { CheckCircle } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./DepositForm.css";
+import { useAuth } from "@/context/auth";
 
 /**
  * ## Deposit Component
@@ -27,6 +27,9 @@ import "./DepositForm.css";
  */
 
 function DepositForm() {
+  // Get authenticatedFetch from authentication context
+  const { authenticatedFetch } = useAuth();
+
   const amountRef = useRef<HTMLInputElement>(null);
   const accountIdRef = useRef<HTMLInputElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -38,9 +41,6 @@ function DepositForm() {
   const [accountNumber, setAccountNumber] = useState<number | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const username = "emma";
-  const password = "PostmanBank123!";
 
   // Focus Account ID when component loads
   useEffect(() => {
@@ -102,24 +102,24 @@ function DepositForm() {
     setError("");
 
     try {
-      const response = await fetch(
-        `${BASE_URL}/accounts/${numericAccountId}/deposit?amount=${numericAmount}`,
+      // Send authenticated deposit request
+      const response = await authenticatedFetch(
+        `/api/v1/accounts/${numericAccountId}/deposit?amount=${numericAmount}`,
         {
           method: "PATCH",
-          headers: {
-            Authorization: `Basic ${btoa(`${username}:${password}`)}`,
-          },
         }
       );
 
       const data = await response.json();
 
+      // Handle unsuccessful response
       if (!response.ok) {
         console.error("Deposit failed:", data);
         setError(data.detail || data.title || "Deposit failed.");
         return;
       }
 
+      // Store updated account information
       setAccountNumber(data.id);
       setBalance(data.balance);
 
@@ -137,7 +137,11 @@ function DepositForm() {
 
     } catch (error) {
       console.error("Error processing deposit:", error);
-      setError("Unable to connect to the server.");
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to connect to the server."
+      );
     } finally {
       setLoading(false);
     }
@@ -226,6 +230,7 @@ function DepositForm() {
 
               </fieldset>
 
+              {/* Deposit amount preview */}
               <p className="text-sm font-medium">
                 Deposit amount: $
                 {!error && amount
