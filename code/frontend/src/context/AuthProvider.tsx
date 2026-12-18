@@ -1,68 +1,61 @@
-import { useCallback, useState, type ReactNode } from 'react';
-import { AuthContext, type Role, type User } from './auth';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { AuthContext, type CurrentUser } from '@/context/auth';
+import { apiFetch } from '@/lib/api';
 
-type Session = { user: User; authorization: string };
-
-function request(path: string, authorization: string, options: RequestInit = {}) {
-  const url = new URL(path, window.location.origin);
-  if (url.origin !== window.location.origin || !url.pathname.startsWith('/api/v1/')) {
-    throw new Error('Expected a local banking API path');
-  }
-  const headers = new Headers(options.headers);
-  headers.set('Authorization', authorization);
-  return fetch(url, { ...options, headers, credentials: 'omit', cache: 'no-store', redirect: 'error' });
-}
-
-// Temporary until the team agrees on a current-user endpoint. These two banking
-// routes return 400 for role denials. Accept only known pairs with a successful request.
-async function resolveRole(authorization: string, signal: AbortSignal): Promise<Role | null> {
-  const options = { method: 'HEAD', signal };
-  const accounts = await request('/api/v1/accounts', authorization, options);
-  if (accounts.status === 401) return null;
-  const applications = await request('/api/v1/applications', authorization, options);
-  if (applications.status === 401) return null;
-  // A static host can return the HTML app shell with status 200 for unknown paths.
-  for (const response of [accounts, applications]) {
-    if (response.status === 200 && !response.headers.get('content-type')?.startsWith('application/json')) {
-      throw new Error('Expected a banking API response');
-    }
-  }
-  if (accounts.status === 200 && applications.status === 400) return 'CUSTOMER';
-  if (accounts.status === 400 && applications.status === 200) return 'EMPLOYEE';
-  if (accounts.status === 200 && applications.status === 200) return 'ADMIN';
-  throw new Error(
-    `Could not determine dashboard permissions. ` +
-    `Accounts: HTTP ${accounts.status}, ` +
-    `Applications: HTTP ${applications.status}`
-);
+async function readCurrentUser(signal?: AbortSignal): Promise<CurrentUser | null> {
+  const response = await apiFetch('/api/v1/me', { signal });
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error('Could not read the current user.');
+  return response.json();
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
 
-  async function signIn(username: string, password: string, signal: AbortSignal) {
-    const bytes = new TextEncoder().encode(`${username}:${password}`);
-    const authorization = 'Basic ' + btoa(String.fromCharCode(...bytes));
-    const role = await resolveRole(authorization, signal);
-    if (!role) return false;
-    signal.throwIfAborted();
-    setSession({ user: { username, role }, authorization });
-    return true;
+  useEffect(() => {
+    // A reload clears React state. /me rebuilds it from the server session without reading
+    // the session cookie or retrieving credentials from browser storage.
+    const controller = new AbortController();
+    void readCurrentUser(controller.signal)
+      .then(currentUser => { if (!controller.signal.aborted) setUser(currentUser); })
+      .catch(() => { if (!controller.signal.aborted) setUnavailable(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, []);
+
+  async function signIn(username: string, password: string) {
+    // Spring Security's UsernamePasswordAuthenticationFilter reads URL-encoded form fields.
+    // Keep the password in this request only. /me supplies the authoritative identity and role.
+    const response = await apiFetch('/api/v1/login', {
+      method: 'POST',
+      body: new URLSearchParams({ username, password }),
+    });
+    if (response.status === 401) return null;
+    if (!response.ok) throw new Error('Could not sign in.');
+    const currentUser = await readCurrentUser();
+    if (!currentUser) throw new Error('The server did not establish a session.');
+    setUser(currentUser);
+    setUnavailable(false);
+    return currentUser;
   }
 
-  const authenticatedFetch = useCallback(async (path: string, options?: RequestInit) => {
-    if (!session) throw new Error('Sign in first');
-    const response = await request(path, session.authorization, options);
-    if (response.status === 401) {
-      setSession(current => current === session ? null : current);
-    }
+  async function signOut() {
+    const response = await apiFetch('/api/v1/logout', { method: 'POST' });
+    if (!response.ok) throw new Error('Could not sign out.');
+    setUser(null);
+  }
+
+  const authenticatedFetch = useCallback(async (...args: Parameters<typeof apiFetch>) => {
+    const response = await apiFetch(...args);
+    // A restart or idle timeout can invalidate a session while the SPA is still open.
+    if (response.status === 401) setUser(current => current === user ? null : current);
     return response;
-  }, [session]);
+  }, [user]);
 
   return (
-    <AuthContext.Provider value={{
-      user: session?.user ?? null, signIn, signOut: () => setSession(null), authenticatedFetch,
-    }}>
+    <AuthContext.Provider value={{ user, loading, unavailable, signIn, signOut, authenticatedFetch }}>
       {children}
     </AuthContext.Provider>
   );

@@ -3,27 +3,18 @@ import {useCallback, useEffect, useState} from 'react';
 import AdminAllAccounts from "@/components/AdminDashboard/Admin sub-components/AdminAllAccounts.tsx";
 import type {Account} from "@/components/AdminDashboard/Admin sub-components/AdminSingleAccount.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {useAuth} from '@/context/auth';
 
 function AdminDashboard() {
 
-    // NOTE: we will have to change the url to whatever DB we end up using
-    const DB_URL = "http://localhost:8080/";
-
-    // I'm hardcoding it for now
-    const username = "Lukas";
-    const password = "Revature";
+    const { authenticatedFetch } = useAuth();
 
     const [allAccounts, setAllAccounts] = useState<Account[]>([]);
     const getAllAccounts = useCallback(async() => {
-        const response = await fetch(DB_URL + "api/v1/accounts", {
-            method: 'GET',
-            headers: {
-                'Authorization': `Basic ${btoa(`${username}:${password}`)}`
-            }
-        });
+        const response = await authenticatedFetch('/api/v1/accounts');
         if (!response.ok) throw new Error('Could not load accounts.');
         return response.json() as Promise<Account[]>;
-    }, [DB_URL, username, password]);
+    }, [authenticatedFetch]);
 
     useEffect(() => {
         let active = true;

@@ -1,4 +1,5 @@
--- PostgreSQL 11+. Set the active schema/search_path to project_1 before running this script.
+-- PostgreSQL 11+. Set the active schema/search_path to the intended application schema
+-- (project_2 for the capstone) before running this script.
 -- SECURITY INVOKER uses the application's existing database privileges; HTTP authorization
 -- remains in BankingService. No COMMIT: the procedure participates in the caller's transaction.
 CREATE OR REPLACE PROCEDURE close_bank_account(IN p_account_id BIGINT)

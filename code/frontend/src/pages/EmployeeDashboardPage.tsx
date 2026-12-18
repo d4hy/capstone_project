@@ -16,23 +16,18 @@ function EmployeeDashboardPage() {
     const {authenticatedFetch} = useAuth();
 
     // Retrieve all pending account applications
-    const loadApplications = useCallback(async () => {
-        setLoading(true);
-        setError('');
-
-        try {
-            const applications = await getPendingApplications(authenticatedFetch);
-            setPendingApplications(applications);
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : 'Unable to load pending applications.'
-            );
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+    const loadApplications = useCallback(() => {
+        return getPendingApplications(authenticatedFetch)
+            .then(setPendingApplications)
+            .catch(err => {
+                setError(
+                    err instanceof Error
+                        ? err.message
+                        : 'Unable to load pending applications.'
+                );
+            })
+            .finally(() => setLoading(false));
+    }, [authenticatedFetch]);
 
     // Approve or deny an application
     const handleReview = async (accountId: number, approve: boolean) => {
@@ -50,6 +45,7 @@ function EmployeeDashboardPage() {
             );
 
             // Refresh the pending applications after reviewing
+            setLoading(true);
             await loadApplications();
         } catch (err) {
             setError(
@@ -65,7 +61,7 @@ function EmployeeDashboardPage() {
     // Load applications when the dashboard first opens
     useEffect(() => {
         void loadApplications();
-    }, [authenticatedFetch]);
+    }, [loadApplications]);
 
     return (
         <main className="mx-auto max-w-none px-6 py-12">
@@ -131,7 +127,11 @@ function EmployeeDashboardPage() {
 
                             <button
                                 type="button"
-                                onClick={() => void loadApplications()}
+                                onClick={() => {
+                                    setLoading(true);
+                                    setError('');
+                                    void loadApplications();
+                                }}
                                 disabled={loading}
                                 className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50"
                             >

@@ -5,7 +5,7 @@ import org.example.exception.DuplicateUsernameException;
 import org.example.entity.Role;
 import org.example.entity.UserEntity;
 import org.example.repository.UserRepository;
-import org.example.util.PasswordHasher;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ class AuthServiceTest {
     @Mock
     private UserRepository users;
     @Mock
-    private PasswordHasher passwords;
+    private PasswordEncoder passwords;
 
     private AuthService service;
 
@@ -43,13 +43,13 @@ class AuthServiceTest {
     void registrationNormalizesFieldsAndHashesPassword() {
         UserEntity created = new UserEntity(1, "alice_1", HASH, "Alice", "Baker", "alice@example.com", Role.CUSTOMER);
         when(users.findByUsername("alice_1")).thenReturn(Optional.empty());
-        when(passwords.hash(PASSWORD)).thenReturn(HASH);
+        when(passwords.encode(PASSWORD)).thenReturn(HASH);
         when(users.saveAndFlush(any(UserEntity.class))).thenReturn(created);
 
         UserEntity result = service.registerCustomer("  Alice_1  ", PASSWORD, " Alice ", " Baker ", " alice@example.com ");
 
         assertSame(created, result);
-        verify(passwords).hash(PASSWORD);
+        verify(passwords).encode(PASSWORD);
         verifySavedUser("alice_1", HASH, "Alice", "Baker", "alice@example.com", Role.CUSTOMER);
     }
 
@@ -70,7 +70,7 @@ class AuthServiceTest {
     @Test
     void databaseDuplicateUsernameIsTranslatedByTheService() {
         when(users.findByUsername("alice")).thenReturn(Optional.empty());
-        when(passwords.hash(PASSWORD)).thenReturn(HASH);
+        when(passwords.encode(PASSWORD)).thenReturn(HASH);
         when(users.saveAndFlush(any(UserEntity.class))).thenThrow(new DataIntegrityViolationException(
                 "Duplicate username", new SQLException("Duplicate", "23505")));
 
@@ -81,19 +81,19 @@ class AuthServiceTest {
     @Test
     void bootstrapDuplicateFailureIsPreservedWhenNoMatchingAccountCanBeReloaded() {
         when(users.findByUsername("master.employee")).thenReturn(Optional.empty());
-        when(passwords.hash(PASSWORD)).thenReturn(HASH);
+        when(passwords.encode(PASSWORD)).thenReturn(HASH);
         when(users.saveAndFlush(any(UserEntity.class))).thenThrow(new DataIntegrityViolationException(
                 "Duplicate username", new SQLException("Duplicate", "23505")));
 
         assertThrows(DuplicateUsernameException.class,
                 () -> service.ensureMasterAdmin("master.employee", PASSWORD));
-        verify(passwords, never()).verify(anyString(), anyString());
+        verify(passwords, never()).matches(anyString(), anyString());
     }
 
     @Test
     void unrelatedPersistenceFailuresAreNotReportedAsDuplicateUsernames() {
         when(users.findByUsername("alice")).thenReturn(Optional.empty());
-        when(passwords.hash(PASSWORD)).thenReturn(HASH);
+        when(passwords.encode(PASSWORD)).thenReturn(HASH);
         for (DataIntegrityViolationException failure : new DataIntegrityViolationException[]{
                 new DataIntegrityViolationException("Check constraint", new SQLException("Check", "23514")),
                 new DataIntegrityViolationException("Other integrity failure")}) {
@@ -107,7 +107,7 @@ class AuthServiceTest {
     void existingEmployeeCanCreateAnotherEmployee() {
         UserEntity created = new UserEntity(1, "employee", HASH, "Emma", "Staff", "emma@example.com", Role.EMPLOYEE);
         when(users.findByUsername("employee")).thenReturn(Optional.empty());
-        when(passwords.hash(PASSWORD)).thenReturn(HASH);
+        when(passwords.encode(PASSWORD)).thenReturn(HASH);
         when(users.saveAndFlush(any(UserEntity.class))).thenReturn(created);
 
         assertSame(created, service.registerEmployee(existingEmployee(), "employee", PASSWORD,
@@ -150,12 +150,12 @@ class AuthServiceTest {
     void masterSetupCreatesNormalizedAdminWithHashedPassword() {
         UserEntity created = existingMasterAdmin();
         when(users.findByUsername("master.employee")).thenReturn(Optional.empty());
-        when(passwords.hash(PASSWORD)).thenReturn(HASH);
+        when(passwords.encode(PASSWORD)).thenReturn(HASH);
         when(users.saveAndFlush(any(UserEntity.class))).thenReturn(created);
 
         assertSame(created, service.ensureMasterAdmin(" MASTER.EMPLOYEE ", PASSWORD));
 
-        verify(passwords).hash(PASSWORD);
+        verify(passwords).encode(PASSWORD);
         verifySavedUser("master.employee", HASH, "Master", "Admin",
                 "master-admin@example.invalid", Role.ADMIN);
     }
@@ -164,13 +164,13 @@ class AuthServiceTest {
     void repeatedMasterSetupVerifiesExistingAccountWithoutRehashingOrWriting() {
         UserEntity existing = existingMasterAdmin();
         when(users.findByUsername("master.employee")).thenReturn(Optional.of(existing));
-        when(passwords.verify(PASSWORD, HASH)).thenReturn(true);
+        when(passwords.matches(PASSWORD, HASH)).thenReturn(true);
 
         assertSame(existing, service.ensureMasterAdmin("master.employee", PASSWORD));
         assertSame(existing, service.ensureMasterAdmin(" MASTER.EMPLOYEE ", PASSWORD));
 
-        verify(passwords, times(2)).verify(PASSWORD, HASH);
-        verify(passwords, never()).hash(anyString());
+        verify(passwords, times(2)).matches(PASSWORD, HASH);
+        verify(passwords, never()).encode(anyString());
         verify(users, never()).saveAndFlush(any(UserEntity.class));
     }
 
@@ -218,13 +218,13 @@ class AuthServiceTest {
     @Test
     void masterSetupRejectsPasswordMismatchWithoutResettingTheAccount() {
         when(users.findByUsername("master.employee")).thenReturn(Optional.of(existingMasterAdmin()));
-        when(passwords.verify(PASSWORD, HASH)).thenReturn(false);
+        when(passwords.matches(PASSWORD, HASH)).thenReturn(false);
 
         assertThrows(ValidationException.class,
                 () -> service.ensureMasterAdmin("master.employee", PASSWORD));
 
-        verify(passwords).verify(PASSWORD, HASH);
-        verify(passwords, never()).hash(anyString());
+        verify(passwords).matches(PASSWORD, HASH);
+        verify(passwords, never()).encode(anyString());
         verify(users, never()).saveAndFlush(any(UserEntity.class));
     }
 
@@ -245,40 +245,40 @@ class AuthServiceTest {
         UserEntity existing = existingMasterAdmin();
         when(users.findByUsername("master.employee"))
                 .thenReturn(Optional.empty(), Optional.empty(), Optional.of(existing));
-        when(passwords.hash(PASSWORD)).thenReturn(HASH);
+        when(passwords.encode(PASSWORD)).thenReturn(HASH);
         when(users.saveAndFlush(any(UserEntity.class))).thenThrow(new DataIntegrityViolationException("Duplicate username", new SQLException("Duplicate", "23505")));
-        when(passwords.verify(PASSWORD, HASH)).thenReturn(true);
+        when(passwords.matches(PASSWORD, HASH)).thenReturn(true);
 
         assertSame(existing, service.ensureMasterAdmin("master.employee", PASSWORD));
 
         verifySavedUser("master.employee", HASH, "Master", "Admin",
                 "master-admin@example.invalid", Role.ADMIN);
-        verify(passwords).verify(PASSWORD, HASH);
+        verify(passwords).matches(PASSWORD, HASH);
     }
 
     @Test
     void masterSetupPreservesCreationFailureWhenNoConcurrentAccountExists() {
         when(users.findByUsername("master.employee")).thenReturn(Optional.empty());
-        when(passwords.hash(PASSWORD)).thenReturn(HASH);
+        when(passwords.encode(PASSWORD)).thenReturn(HASH);
         ValidationException failure = new ValidationException("Creation rejected.");
         when(users.saveAndFlush(any(UserEntity.class))).thenThrow(failure);
 
         assertSame(failure, assertThrows(ValidationException.class,
                 () -> service.ensureMasterAdmin("master.employee", PASSWORD)));
 
-        verify(passwords, never()).verify(anyString(), anyString());
+        verify(passwords, never()).matches(anyString(), anyString());
     }
 
     @Test
     void loginAcceptsNormalizedUsernameAndCorrectPassword() {
         UserEntity existing = existingCustomer();
         when(users.findByUsername("alice")).thenReturn(Optional.of(existing));
-        when(passwords.verify(PASSWORD, HASH)).thenReturn(true);
+        when(passwords.matches(PASSWORD, HASH)).thenReturn(true);
 
         assertSame(existing, service.login(" ALICE ", PASSWORD));
 
         verify(users).findByUsername("alice");
-        verify(passwords).verify(PASSWORD, HASH);
+        verify(passwords).matches(PASSWORD, HASH);
     }
 
     @Test
@@ -350,7 +350,7 @@ class AuthServiceTest {
         String email = repeat('a', 242) + "@example.com";
         UserEntity created = new UserEntity(1, username, HASH, firstName, lastName, email, Role.CUSTOMER);
         when(users.findByUsername(username)).thenReturn(Optional.empty());
-        when(passwords.hash(password)).thenReturn(HASH);
+        when(passwords.encode(password)).thenReturn(HASH);
         when(users.saveAndFlush(any(UserEntity.class))).thenReturn(created);
 
         assertSame(created, service.registerCustomer(username, password, firstName, lastName, email));
@@ -362,7 +362,7 @@ class AuthServiceTest {
     void badCredentialsShareOneMessage() {
         when(users.findByUsername("unknown")).thenReturn(Optional.empty());
         when(users.findByUsername("alice")).thenReturn(Optional.of(existingCustomer()));
-        when(passwords.verify("wrong-password", HASH)).thenReturn(false);
+        when(passwords.matches("wrong-password", HASH)).thenReturn(false);
 
         String unknown = assertThrows(ValidationException.class,
                 () -> service.login("unknown", PASSWORD)).getMessage();
@@ -371,8 +371,8 @@ class AuthServiceTest {
 
         assertEquals("Invalid username or password.", unknown);
         assertEquals(unknown, wrong);
-        verify(passwords, never()).verify(eq(PASSWORD), anyString());
-        verify(passwords).verify("wrong-password", HASH);
+        verify(passwords, never()).matches(eq(PASSWORD), anyString());
+        verify(passwords).matches("wrong-password", HASH);
     }
 
     @Test
@@ -391,7 +391,7 @@ class AuthServiceTest {
         UserEntity admin = new UserEntity(20, "admin", HASH, "Ada", "Admin", "admin@example.com", Role.ADMIN);
         UserEntity created = existingEmployee();
         when(users.findByUsername("staff")).thenReturn(Optional.empty());
-        when(passwords.hash(PASSWORD)).thenReturn(HASH);
+        when(passwords.encode(PASSWORD)).thenReturn(HASH);
         when(users.saveAndFlush(any(UserEntity.class))).thenReturn(created);
 
         assertSame(created, service.registerEmployee(admin, "staff", PASSWORD, "Emma", "Staff", "e@example.com"));
@@ -411,7 +411,7 @@ class AuthServiceTest {
     void adminProvisioningHashesPasswordsAndNormalizesFields() {
         UserEntity admin = new UserEntity(20, "admin", HASH, "Ada", "Admin", "admin@example.com", Role.ADMIN);
         when(users.findByUsername("new.admin")).thenReturn(Optional.empty());
-        when(passwords.hash(PASSWORD)).thenReturn(HASH);
+        when(passwords.encode(PASSWORD)).thenReturn(HASH);
         when(users.saveAndFlush(any(UserEntity.class))).thenReturn(admin);
 
         assertSame(admin, service.registerAdmin(admin, " NEW.ADMIN ", PASSWORD, " New ", " Admin ", " a@example.com "));
@@ -422,7 +422,7 @@ class AuthServiceTest {
     void adminLoginUsesTheSameStoredPasswordVerification() {
         UserEntity admin = new UserEntity(20, "admin", HASH, "Ada", "Admin", "admin@example.com", Role.ADMIN);
         when(users.findByUsername("admin")).thenReturn(Optional.of(admin));
-        when(passwords.verify(PASSWORD, HASH)).thenReturn(true);
+        when(passwords.matches(PASSWORD, HASH)).thenReturn(true);
         assertSame(admin, service.login(" ADMIN ", PASSWORD));
     }
 

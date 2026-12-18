@@ -12,14 +12,14 @@ David demonstrates user registration and customer information first. Alexander t
 
 ## Before the presentation: exact setup
 
-1. In IntelliJ, open **Main.java** and run **Main.main()**. Leave it running. The backend address is **http://localhost:8080**. Alternatively, run `java -jar target/project_1-1.0-SNAPSHOT.jar` from `code/backend/`. Use one startup method.
-2. Reimport the updated [user collection](postman/Project_1_Users.postman_collection.json) and [account collection](postman/Project_1_Accounts_Admin.postman_collection.json) into Postman. Choose to replace/update the existing versions if prompted; the request bodies and demo credentials now contain literal values.
-3. Import [Project_1_Demo.postman_environment.json](postman/Project_1_Demo.postman_environment.json). Select **Project 1 Demo** in the top environment dropdown. It defines `adminUsername=master.employee`. The collections use `http://localhost:8080` directly; no demoMode or baseUrl setting is needed. Set its private local `adminPassword` to the value of `MASTER_EMPLOYEE_PASSWORD` from `.env`. Do not share that value.
-4. Before each practice run, open [reset-demo.sql](postman/reset-demo.sql) in DBeaver using your Project 1 PostgreSQL connection. Execute the **entire script** (SQL Editor > Execute SQL Script). It resets only the five demo identities below and their accounts, preserving the master admin and other users. It refuses unexpected identities or accounts shared with non-demo users. It first clears any unfinished transaction on that connection, so use a dedicated reset editor and finish other SQL work first. ID counters are not reset.
+1. Configure the backend to use the disposable capstone schema and bootstrap a master ADMIN with an Argon2id password using the [API setup guide](API.md#setup). In IntelliJ, open **Main.java** and run **Main.main()**. Leave it running. The backend address is **http://localhost:8080**. Alternatively, run `java -jar target/project_1-1.0-SNAPSHOT.jar` from `code/backend/`. Use one startup method.
+2. Reimport the updated [user collection](postman/Project_1_Users.postman_collection.json) and [account collection](postman/Project_1_Accounts_Admin.postman_collection.json) into Postman. Choose to replace/update the existing versions if prompted; the pre-request scripts now open sessions for the selected demo users and attach CSRF tokens for writes.
+3. Import [Project_1_Demo.postman_environment.json](postman/Project_1_Demo.postman_environment.json). Select **Project 1 Demo** in the top environment dropdown. It defines `adminUsername=master.employee`. Both collections default to `http://localhost:8080` through the `baseUrl` variable. Set the environment's private local `adminPassword` to the password of the provisioned master ADMIN. Keep that value private.
+4. Before each practice run, open [reset-demo.sql](postman/reset-demo.sql) in DBeaver using the disposable PostgreSQL database selected for the backend. Confirm its `demo_schema` setting matches the backend schema (the default is `project_2`). Execute the **entire script** (SQL Editor > Execute SQL Script). It resets only the five demo identities below and their accounts, preserving the master admin and other users. It refuses unexpected identities or accounts shared with non-demo users. It first clears any unfinished transaction on that connection, so use a dedicated reset editor and finish other SQL work first. ID counters are not reset.
 5. Complete **Alexander: exact setup requests before the timer** below. It shows the exact saved request names, HTTP methods, URLs, authentication, and bodies for **Register alice**, **Register bob**, and **Register employee as admin**. Stop after those three setup requests.
 6. In **Project 1 - User API**, follow David's live sequence below, starting with **Register customer**. Open each saved request and click **Send**; its body, headers, authentication, and variable scripts are already configured.
 7. After a full rehearsal collection run, reset again and repeat step 5 before presenting. Do not run the full account collection just before the live demo: it would already move money and close the account.
-8. If **Register customer** returns **401**, check the Project 1 backend, resolved URL, and **No Auth** setting. It should return **201 Created**. A **409** with fixed usernames usually means the prior demo users have not been reset.
+8. If **Register customer** returns **401** or **403**, check the backend, resolved URL, **No Auth** setting and collection CSRF script. It should return **201 Created**. A **409** with fixed usernames usually means the prior demo users have not been reset. If admin sign-in returns **401** after the hashing change, verify that the selected database has an ADMIN with an Argon2id credential.
 9. Keep a timer visible: David starts, Alexander takes over at **4:00**, and David closes at **9:30**. Keep `.env` and credential fields off the presentation screen.
 
 ## Alexander: exact setup requests before the timer
@@ -80,7 +80,7 @@ Open **Project 1 - Accounts and Admin** in Postman. Send its first three saved r
 
 **URL:** `http://localhost:8080/api/v1/employees`
 
-**Authorization:** **Basic Auth**: username `{{adminUsername}}`, password `{{adminPassword}}` from your private environment.
+**Session:** The pre-request script signs in using `{{adminUsername}}` and `{{adminPassword}}` from your private environment.
 
 **Header:** `Content-Type: application/json`
 
@@ -102,7 +102,7 @@ Open **Project 1 - Accounts and Admin** in Postman. Send its first three saved r
 
 ## Fixed practice values
 
-These fictional values appear directly in the saved collection bodies and Basic Auth fields. Usernames stay the same every run. Keep the admin password private.
+These fictional values appear directly in the saved collection bodies and session scripts. Usernames stay the same every run. Keep the admin password private.
 
 | Person | Username | Demo password | Role |
 | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ These fictional values appear directly in the saved collection bodies and Basic 
 | Alexander's employee | `demo.p1.staff` | `PostmanBank123!` | EMPLOYEE |
 | Admin | `master.employee` | Private value of `MASTER_EMPLOYEE_PASSWORD` in `.env` | ADMIN |
 
-The request bodies and non-admin Basic Auth fields contain the exact literal values above. Only private admin credentials and database-generated IDs use Postman variables. IDs are generated by PostgreSQL and saved automatically: `customerId`, `aliceId`, `bobId`, `sourceId` (Alice's personal account), `jointId`, `destinationId` (Bob's personal account), and `deniedId`. These IDs change after resets, so they cannot be predefined safely. Do not type numeric IDs manually.
+The request bodies and non-admin session scripts contain the exact literal values above. Only private admin credentials and database-generated IDs use Postman variables. IDs are generated by PostgreSQL and saved automatically: `customerId`, `aliceId`, `bobId`, `sourceId` (Alice's personal account), `jointId`, `destinationId` (Bob's personal account), and `deniedId`. These IDs change after resets, so they cannot be predefined safely. Do not type numeric IDs manually.
 
 **Practice loop:** reset SQL, register Alice/Bob/staff, perform David's section, perform Alexander's section, repeat. Resetting removes their fictional balances and accounts so the same sequence starts from zero again. Other rehearsal records made with older timestamp usernames are preserved.
 
@@ -192,9 +192,9 @@ Duplicate username uses this same body and reuses the saved username.
 }
 ```
 
-**Headers:** `Content-Type: application/json`. **Authorization:** Basic Auth: {{adminUsername}} / {{adminPassword}}.
+**Headers:** `Content-Type: application/json`. **Session:** The script signs in using `{{adminUsername}}` and `{{adminPassword}}`.
 
-Customer cannot register employees uses this same body with the customer's Basic Auth credentials. The role field deliberately requests ADMIN; the server still assigns EMPLOYEE.
+Customer cannot register employees uses this same body with the customer's session. The role field deliberately requests ADMIN; the server still assigns EMPLOYEE.
 
 | Send in this order | Expect | Say |
 | --- | --- | --- |
@@ -207,7 +207,7 @@ Customer cannot register employees uses this same body with the customer's Basic
 
 #### **GET /api/v1/customers/{customerId}**
 
-**Body:** None for either GET route. **Authorization:** Basic Auth with `demo.p1.employee` / `PostmanStaff123!`; Postman generates the Authorization header. **Missing credentials** intentionally uses No Auth.
+**Body:** None for either GET route. **Session:** The script signs in as `demo.p1.employee`. **Missing credentials** intentionally sends no session cookie.
 
 | Send in this order | Expect | Say |
 | --- | --- | --- |
@@ -258,13 +258,13 @@ Use **Project 1 - Accounts and Admin**. Alice (`demo.p1.alice`), Bob (`demo.p1.b
 
 **Send:**
 
-| Collection # | Open this exact saved request | Method and URL | Basic Auth caller | Expected response |
+| Collection # | Open this exact saved request | Method and URL | Signed-in caller | Expected response |
 | --- | --- | --- | --- | --- |
 | **4** | **Alice applies for a personal account** | **`POST http://localhost:8080/api/v1/accounts`** | `demo.p1.alice` | `200`, `PENDING`, balance `0`; saves `sourceId` |
 | **5** | **Alice applies for a joint account with Bob** | **`POST http://localhost:8080/api/v1/accounts/jointapply?jointOwnerUsername=demo.p1.bob`** | `demo.p1.alice` | `200`, `PENDING`, balance `0`; saves `jointId` |
 | **6** | **Bob applies for a personal account** | **`POST http://localhost:8080/api/v1/accounts`** | `demo.p1.bob` | `200`, `PENDING`, balance `0`; saves `destinationId` |
 
-The personal applications use `POST /api/v1/accounts`. The joint application uses `POST /api/v1/accounts/jointapply?jointOwnerUsername=demo.p1.bob`, with Alice's Basic Auth credentials.
+The personal applications use `POST /api/v1/accounts`. The joint application uses `POST /api/v1/accounts/jointapply?jointOwnerUsername=demo.p1.bob`, with Alice's session.
 
 **Say:**
 
@@ -282,7 +282,7 @@ The personal applications use `POST /api/v1/accounts`. The joint application use
 
 **Send:**
 
-| Collection # | Open this exact saved request | Method and URL | Basic Auth caller | Expected response |
+| Collection # | Open this exact saved request | Method and URL | Signed-in caller | Expected response |
 | --- | --- | --- | --- | --- |
 | **7** | **Employee lists pending applications** | **`GET http://localhost:8080/api/v1/applications`** | `demo.p1.staff` | `200`; includes the new joint application |
 | **8** | **Employee approves joint application** | **`PUT http://localhost:8080/api/v1/applications/{{jointId}}?approve=true`** | `demo.p1.staff` | `200`, joint account becomes `APPROVED` |
@@ -305,12 +305,12 @@ The personal applications use `POST /api/v1/accounts`. The joint application use
 
 **Send:**
 
-| Collection # | Open this exact saved request | Method and URL | Basic Auth caller | Expected response |
+| Collection # | Open this exact saved request | Method and URL | Signed-in caller | Expected response |
 | --- | --- | --- | --- | --- |
 | **13** | **Bob deposits into joint account** | **`PATCH http://localhost:8080/api/v1/accounts/{{jointId}}/deposit?amount=15`** | `demo.p1.bob` | `200`, joint balance becomes `15` |
 | **14** | **Alice withdraws from shared balance** | **`PATCH http://localhost:8080/api/v1/accounts/{{jointId}}/withdraw?amount=5`** | `demo.p1.alice` | `200`, the same joint balance becomes `10` |
 
-These call `PATCH /api/v1/accounts/{{jointId}}/deposit?amount=15` and `/withdraw?amount=5` with different owners' Basic Auth credentials.
+These call `PATCH /api/v1/accounts/{{jointId}}/deposit?amount=15` and `/withdraw?amount=5` with different owners' sessions.
 
 **Say:**
 
@@ -332,7 +332,7 @@ These call `PATCH /api/v1/accounts/{{jointId}}/deposit?amount=15` and `/withdraw
 
 **Send:**
 
-| Collection # | Open this exact saved request | Method and URL | Basic Auth caller | Expected response |
+| Collection # | Open this exact saved request | Method and URL | Signed-in caller | Expected response |
 | --- | --- | --- | --- | --- |
 | **15** | **Admin lists all accounts** | **`GET http://localhost:8080/api/v1/accounts`** | Admin (`{{adminUsername}}`) | `200`; includes Alice's and Bob's accounts even though the admin owns neither |
 | **16** | **Admin deposits without ownership** | **`PATCH http://localhost:8080/api/v1/accounts/{{sourceId}}/deposit?amount=100`** | Admin (`{{adminUsername}}`) | `200`, Alice's personal balance becomes `100` |
@@ -356,7 +356,7 @@ The transfer URL is `PATCH /api/v1/accounts/{{sourceId}}/transfer?toAccountId={{
 
 **Send:**
 
-| Collection # | Open this exact saved request | Method and URL | Basic Auth caller | Expected response and detail |
+| Collection # | Open this exact saved request | Method and URL | Signed-in caller | Expected response and detail |
 | --- | --- | --- | --- | --- |
 | **20** | **Unrelated customer cannot deposit** | **`PATCH http://localhost:8080/api/v1/accounts/{{sourceId}}/deposit?amount=1`** | `demo.p1.bob` | `400`, `You can only change your own accounts.` |
 | **21** | **Admin cannot deposit negative money** | **`PATCH http://localhost:8080/api/v1/accounts/{{sourceId}}/deposit?amount=-1`** | Admin (`{{adminUsername}}`) | `400`, `Amount must be greater than zero.` |
@@ -380,7 +380,7 @@ Do not describe every account permission failure as 403: the inherited ownership
 
 **Send:**
 
-| Collection # | Open this exact saved request | Method and URL | Basic Auth caller | Expected response |
+| Collection # | Open this exact saved request | Method and URL | Signed-in caller | Expected response |
 | --- | --- | --- | --- | --- |
 | **23** | **Admin cannot close a nonzero balance** | **`PATCH http://localhost:8080/api/v1/accounts/{{sourceId}}/close`** | Admin (`{{adminUsername}}`) | `400`, `An account must have a zero balance before closure.` |
 | **24** | **Admin empties account before closure** | **`PATCH http://localhost:8080/api/v1/accounts/{{sourceId}}/withdraw?amount=65`** | Admin (`{{adminUsername}}`) | `200`; withdraws the remaining `65`, leaving balance `0` |
@@ -417,9 +417,9 @@ These are practice steps, not lines to read during the presentation.
 1. Stop sending requests in Postman. The backend can stay running.
 2. Open **DBeaver** and connect to the same PostgreSQL database your backend uses (`DB_URL` in `.env`). Use the database connection credentials, not the banking admin login.
 3. Open **File > Open File** and select `docs/postman/reset-demo.sql` inside this project.
-4. In the SQL editor's connection selector, choose that Project 1 database connection. The script explicitly targets the **project_1** schema.
-5. Run **SQL Editor > Execute SQL Script** (**Alt+X**) to execute the entire saved file. Do not replace any SQL lines. The file clears an unfinished transaction first, performs the reset as one atomic operation without temporary tables, and commits it. Use a dedicated reset editor after finishing other SQL work on the connection.
-6. In DBeaver's **Output** panel, look for **Demo reset complete: removed_demo_users=5, removed_demo_accounts=4** after a full demo. An empty reset reports **0 and 0**. These counts are a message, not a result grid. A separate "there is no transaction in progress" warning is harmless when no cleanup/commit was needed. Your master admin and unrelated records remain.
+4. In the SQL editor's connection selector, choose the disposable database used by the backend. Set the script's `demo_schema` constant to the same schema as `DB_URL` (the default is **project_2**).
+5. Run **SQL Editor > Execute SQL Script** (**Alt+X**) to execute the entire saved file. The file clears an unfinished transaction first, performs the reset as one atomic operation without temporary tables, and commits it. Use a dedicated reset editor after finishing other SQL work on the connection.
+6. In DBeaver's **Output** panel, look for **Demo reset complete: removed_demo_users=5, removed_demo_accounts=4, schema=project_2** after a full demo using the default schema. An empty reset reports **0 and 0**. These counts are a message, not a result grid. A separate "there is no transaction in progress" warning is harmless when no cleanup/commit was needed. Your master admin and unrelated records remain.
 7. If execution fails, stop and read the first error. The script refuses unexpected demo identities or accounts shared with non-demo users; do not remove those checks. After correcting the cause, rerun the complete saved file; it clears the failed transaction automatically.
 8. Return to Postman and select **Project 1 Demo**. In **Project 1 - Accounts and Admin**, send **Register alice**, **Register bob**, then **Register employee as admin**. Each should return **201 Created**.
 9. Start David's section again with **Register customer**. Follow the script in order. Postman replaces the old saved IDs as new records are created; numeric IDs may change after each reset.
@@ -432,11 +432,12 @@ These are practice steps, not lines to read during the presentation.
 | --- | --- | --- |
 | `POST /api/v1/customers` | **Invalid registration** | `400`; one field-validation message |
 | `POST /api/v1/customers` | **Duplicate username** | `409`; `That username is already registered.` |
-| `POST /api/v1/employees` | **Employee registration requires credentials** | `401`; `Valid banking user credentials are required.` |
+| `POST /api/v1/employees` | **Employee registration requires credentials** | `401`; `Sign in to continue.` |
 | `POST /api/v1/employees` | **Customer cannot register employees** or **Employee cannot register employees** | `403`; `An admin login is required to create an employee.` |
 | `POST /api/v1/employees` | **Duplicate employee username**, with valid ADMIN credentials | `409`; `That username is already registered.` |
 | `POST /api/v1/employees` | Duplicate a valid employee request, keep ADMIN authentication, and change only the password to `short` | `400`; `Password must contain 8-128 characters.` |
-| `GET /api/v1/customers` | **Missing credentials** or **Wrong employee password** | `401`; `Valid banking user credentials are required.` |
+| `GET /api/v1/customers` | **Missing credentials** | `401`; `Sign in to continue.` |
+| `POST /api/v1/login` | **Wrong employee password** | `401`; `Invalid username or password.` |
 | `GET /api/v1/customers` | **Customer cannot list customers** | `403`; `An employee or admin login is required to view customer information.` |
 | `GET /api/v1/customers/{customerId}` | **Customer cannot read personal information**, using a CUSTOMER login | `403`; the same staff-permission message |
 | `GET /api/v1/customers/{customerId}` | **Missing customer**, using an EMPLOYEE login | `404`; `Customer not found.` |
@@ -450,10 +451,10 @@ The named saved requests passed the live RDS collection run. The manual variatio
 | Likely question | Short answer |
 | --- | --- |
 | How is the application structured? | Controllers handle HTTP, services enforce rules and transactions, and Spring Data repositories persist JPA entities. |
-| How do users log in? | Protected requests use HTTP Basic credentials. The application verifies the username and password on each request; it does not create a separate login session. |
-| Are passwords stored as plain text? | No. They are stored as salted PBKDF2 hashes, and hashes are excluded from API responses. Basic Auth requires HTTPS when used beyond local development. |
+| How do users log in? | Spring Security verifies the password at sign-in. The browser then sends a session cookie, and the API loads the current user and role on protected requests. |
+| How are passwords stored? | Spring Security's Argon2id encoder stores the algorithm version, cost parameters, generated salt, and digest in a single encoded value. Password hashes are excluded from API responses. HTTPS protects both the sign-in request and the session cookie in deployment. |
 | Can a customer make themselves an employee or admin? | Public registration always creates CUSTOMER. Employee registration requires ADMIN and always creates EMPLOYEE. There is no HTTP endpoint granting ADMIN. |
-| How is the first admin created? | An explicitly enabled startup task creates or verifies the configured master ADMIN. It does not promote an existing non-admin or reset its password. |
+| How is the first admin created? | An explicitly enabled startup task creates the configured master ADMIN with an Argon2id credential or verifies an existing ADMIN's matching credential. An existing PBKDF2 admin requires an approved password reset or fresh development schema. |
 | Why use request and response DTOs? | They control accepted and returned fields and avoid exposing credentials or JPA relationships. |
 | What test coverage do you have? | The integrated build passed all 147 tests, including five actual PostgreSQL integration tests, with 100% service line coverage. The assignment target is at least 80%. |
 | Have you tested against RDS? | Yes. On 2026-12-03, both Postman collections passed against the running backend and migrated RDS through Newman: 59 requests and 132 assertions, including account closure. |
@@ -473,7 +474,7 @@ Keep these available after the live flow; they do not add successful money movem
 | **Customer cannot close** / **Employee cannot close** | `403`; closure requires ADMIN |
 | **Repeated closure remains closed** | `200`; closing an already closed zero-balance account is idempotent |
 | **Employee cannot reopen closed account** | `400`; only pending applications can be reviewed |
-| **Missing credentials return Basic challenge** | `401` and the Basic authentication challenge |
+| **Missing session returns unauthorized** | `401` with `Sign in to continue.` |
 | **Malformed amount rejected** | `400`; a nonnumeric amount cannot be processed |
 
 ### Questions and short answers

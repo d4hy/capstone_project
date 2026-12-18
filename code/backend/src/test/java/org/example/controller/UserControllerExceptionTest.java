@@ -27,7 +27,7 @@ class UserControllerExceptionTest {
 
         // No controller advice is installed: the controller must handle this failure itself.
         MockMvc mvc = MockMvcBuilders.standaloneSetup(
-                new UserController(users, mock(BasicAuthentication.class))).build();
+                new UserController(users, mock(CurrentUser.class))).build();
 
         mvc.perform(post("/api/v1/customers")
                         .contentType(MediaType.APPLICATION_JSON)

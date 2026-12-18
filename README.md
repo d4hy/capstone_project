@@ -73,10 +73,10 @@ This repository inherits Project 1's backend and includes a React frontend with 
 
 | Area | Starting state / remaining work |
 | --- | --- |
-| Backend | Spring Boot REST API with controllers, services, Spring Data JPA repositories, DTOs, password hashing, and role checks |
+| Backend | Spring Boot REST API with controllers, services, Spring Data JPA repositories, DTOs, Spring Security sessions, Argon2id password hashing, and role checks |
 | Banking features | Inherited customer registration, staff/admin operations, account applications, joint ownership, deposits, withdrawals, transfers, and account closure |
 | Tests and API examples | Inherited JUnit tests and Postman collections; see the API guide |
-| Frontend | React Router, the banking home page, customer registration, and shared light and dark modes are implemented. Sign-in and dashboard workflows remain. |
+| Frontend | React Router, the banking home page, customer registration, session sign-in and sign-out, and shared light and dark modes are implemented. Dashboard integration remains. |
 | S3 | Build and deploy frontend assets |
 | Docker and EC2 | Containerize and deploy the backend |
 | Jenkins | Automate build, test, and deployment for both applications |
@@ -108,8 +108,8 @@ See the [frontend README](code/frontend/README.md) for Tailwind, shadcn/ui, and 
 Requires JDK 17+, Maven, and PostgreSQL (local or RDS). The inherited Maven artifact remains named `project_1`; the repository is named `capstone_project`.
 
 1. Copy `code/backend/.env.example` to `code/backend/.env` and fill in private database settings.
-2. Use an isolated Project 2 schema or database to avoid modifying Project 1 data. For example, create a `project_2` schema and set `currentSchema=project_2` in `DB_URL`. The inherited `create-project-1-schema.sql` creates `project_1`; do not use it unchanged for the new schema.
-3. Follow [database setup in the API guide](docs/API.md), substituting the new schema wherever Project 1 is named. Install required schema/procedure/migration scripts before startup; JPA validates rather than creates the schema.
+2. Use an isolated Project 2 schema or database to keep Project 1 data separate. Run [create-project-2-schema.sql](code/backend/src/main/resources/db/create-project-2-schema.sql) and set `currentSchema=project_2` in `DB_URL`, or use the team's chosen schema.
+3. Follow [database setup in the API guide](docs/API.md). Install the schema and account procedure before startup, then bootstrap a new ADMIN for a fresh schema. Existing PBKDF2 credentials require an approved reset or account recreation in disposable development data before sign-in with Argon2id.
 4. Build and run:
 
 ```powershell
@@ -121,6 +121,8 @@ java -jar target/project_1-1.0-SNAPSHOT.jar
 Run the backend with `code/backend/` as the working directory so it can load `code/backend/.env`. In IntelliJ, import `code/backend/pom.xml` as a Maven project and set the run configuration working directory to `code/backend/`.
 
 The API defaults to `http://localhost:8080`. Use the endpoint paths from the API guide and Postman collections. The React frontend runs separately through Vite. Process environment variables override `.env`. Master ADMIN bootstrap is disabled by default; enable it only for provisioning and turn it off afterward.
+
+Optional [sample-data.sql](code/backend/src/main/resources/db/sample-data.sql) inserts practice customers with Argon2id hashes in the selected test schema. See the [API guide](docs/API.md#authentication) for password compatibility and session behavior.
 
 The server binds to `127.0.0.1` by default. Container deployment needs an explicit bind address and appropriate network configuration. Frontend origin/CORS and HTTPS configuration remain deployment work.
 

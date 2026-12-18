@@ -23,14 +23,14 @@ import "../Dashboard/Dashboard";
  * - **accountNumber**: Account ID returned by the backend.
  * - **balance**: Updated account balance.
  *
- * **useRef**: Automatically focuses the amount input.  
+ * **useRef**: Automatically focuses the amount input.
  * **useEffect**: Handles initial focus and timer cleanup.
  */
 
 function WithdrawForm() {
   // Get authenticatedFetch from authentication context
   const { authenticatedFetch } = useAuth();
-  
+
 
   const amountRef = useRef<HTMLInputElement>(null);
   const accountIdRef = useRef<HTMLInputElement>(null);
@@ -56,10 +56,11 @@ function WithdrawForm() {
   }, []);
 
   // Validate withdrawal amount while typing
-  useEffect(() => {
-    const numericAmount = Number(amount);
+  function handleAmountChange(value: string) {
+    setAmount(value);
+    const numericAmount = Number(value);
 
-    if (!amount) {
+    if (!value) {
       setError("");
     } else if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
       setError("Amount must be greater than zero.");
@@ -71,7 +72,7 @@ function WithdrawForm() {
     } else {
       setError("");
     }
-  }, [amount]);
+  }
 
   async function handleWithdraw(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -222,7 +223,7 @@ function WithdrawForm() {
                     min="0.01"
                     step="0.01"
                     value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
+                    onChange={(e) => handleAmountChange(e.target.value)}
                     required
                     placeholder="Enter withdrawal amount"
                     aria-invalid={!!error}

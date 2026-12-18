@@ -22,7 +22,7 @@ import { useAuth } from "@/context/auth";
  * - **accountNumber**: Account ID returned by the backend.
  * - **balance**: Updated account balance.
  *
- * **useRef**: Automatically focuses the amount input.  
+ * **useRef**: Automatically focuses the amount input.
  * **useEffect**: Handles initial focus and timer cleanup.
  */
 
@@ -54,10 +54,11 @@ function DepositForm() {
   }, []);
 
   // Validate deposit amount while typing
-  useEffect(() => {
-    const numericAmount = Number(amount);
+  function handleAmountChange(value: string) {
+    setAmount(value);
+    const numericAmount = Number(value);
 
-    if (!amount) {
+    if (!value) {
       setError("");
     } else if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
       setError("Amount must be greater than zero.");
@@ -69,7 +70,7 @@ function DepositForm() {
     } else {
       setError("");
     }
-  }, [amount]);
+  }
 
   async function handleDeposit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -220,7 +221,7 @@ function DepositForm() {
                     min="0.01"
                     step="0.01"
                     value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
+                    onChange={(e) => handleAmountChange(e.target.value)}
                     required
                     placeholder="Enter deposit amount"
                     aria-invalid={!!error}

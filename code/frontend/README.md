@@ -89,7 +89,9 @@ function ThemeButton() {
 
 See [`CustomerRegistrationPage`](src/pages/CustomerRegistrationPage.tsx) for an example that posts to `/api/v1/customers`. Open `/register` on desktop to see the name fields side by side, or on mobile to see them stacked.
 
-The planned admin dashboard link is `/admin/employees/register`. That route becomes available once [`EmployeeRegistrationPage`](src/pages/EmployeeRegistrationPage.tsx) is mounted under the ADMIN route guard. Pass the shared authenticated API client as `authenticatedFetch`. The client must return the API response so the form can handle validation, duplicate usernames, and access errors. The page sends the five registration fields to `POST /api/v1/employees`, and the backend assigns the EMPLOYEE role.
+Sign in at `/login`. The frontend restores the session with `GET /api/v1/me` after a page refresh and routes each user by role. The shared [API client](src/lib/api.ts) uses same-origin requests and adds a CSRF header for writes. Sign out from the navigation bar to end the server session. See the [API guide](../../docs/API.md#authentication) for the session and deployment contracts.
+
+The admin dashboard links to `/admin/employees/register`. The ADMIN route guard protects [`EmployeeRegistrationPage`](src/pages/EmployeeRegistrationPage.tsx), which obtains `authenticatedFetch` from the shared auth context. The form submits the five registration fields to `POST /api/v1/employees`, and the backend assigns the EMPLOYEE role.
 
 ## Verify changes
 
