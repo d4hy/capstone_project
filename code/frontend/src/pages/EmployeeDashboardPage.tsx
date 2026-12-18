@@ -1,23 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth';
-import {
-    getPendingApplications,
-    reviewApplication,
-} from '@/lib/accountReview';
-
+import {getPendingApplications, reviewApplication} from '@/lib/accountReview';
 import type { Account } from '@/lib/accountSearch';
+import { searchCustomers, getCustomerFullName, type Customer} from '@/lib/customerSearch';
 
 function EmployeeDashboardPage() {
+    const { authenticatedFetch } = useAuth();
+
+    // Pending applications
     const [pendingApplications, setPendingApplications] = useState<Account[]>([]);
     const [loading, setLoading] = useState(true);
     const [processingId, setProcessingId] = useState<number | null>(null);
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
-    const {authenticatedFetch} = useAuth();
+
+    // Customer search
+    const [customers, setCustomers] = useState<Customer[]>([]);
+    const [customerSearch, setCustomerSearch] = useState('');
+    const [customerLoading, setCustomerLoading] = useState(true);
+    const [customerError, setCustomerError] = useState('');
+    const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+
+    // Filter with the search bar
+    const filteredCustomers = customerSearch.trim() ? searchCustomers(customers, customerSearch): [];
 
     // Retrieve all pending account applications
     const loadApplications = useCallback(async () => {
-        setLoading(true);
+        setLoading(true); 
         setError('');
 
         try {
@@ -25,16 +34,39 @@ function EmployeeDashboardPage() {
             setPendingApplications(applications);
         } catch (err) {
             setError(
-                err instanceof Error
-                    ? err.message
-                    : 'Unable to load pending applications.'
+                err instanceof Error ? err.message: 'Unable to load pending applications.'
             );
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [authenticatedFetch]);
 
-    // Approve or deny an application
+    // Retrieve customers from the backend
+    const loadCustomers = useCallback(async () => {
+        setCustomerLoading(true);
+        setCustomerError('');
+
+        try {
+            const response = await authenticatedFetch('/api/v1/customers', {
+                method: 'GET',
+            });
+
+            if (!response.ok) {
+                throw new Error(`Unable to retrieve customers. HTTP ${response.status}`);
+            }
+
+            const customerData: Customer[] = await response.json();
+            setCustomers(customerData);
+        } catch (err) {
+            setCustomerError(
+                err instanceof Error ? err.message : 'Unable to load customers.'
+            );
+        } finally {
+            setCustomerLoading(false);
+        }
+    }, [authenticatedFetch]);
+
+    // Approve or deny applications
     const handleReview = async (accountId: number, approve: boolean) => {
         setProcessingId(accountId);
         setError('');
@@ -44,12 +76,9 @@ function EmployeeDashboardPage() {
             await reviewApplication(authenticatedFetch, accountId, approve);
 
             setMessage(
-                `Application for account #${accountId} has been ${
-                    approve ? 'approved' : 'denied'
-                }.`
+                `Application for account #${accountId} has been ${ approve ? 'approved' : 'denied'}.`
             );
-
-            // Refresh the pending applications after reviewing
+            
             await loadApplications();
         } catch (err) {
             setError(
@@ -62,10 +91,11 @@ function EmployeeDashboardPage() {
         }
     };
 
-    // Load applications when the dashboard first opens
+    // Load dashboard data when the dashboard opens
     useEffect(() => {
         void loadApplications();
-    }, [authenticatedFetch]);
+        void loadCustomers();
+    }, [loadApplications, loadCustomers]);
 
     return (
         <main className="mx-auto max-w-none px-6 py-12">
@@ -81,22 +111,65 @@ function EmployeeDashboardPage() {
                     </h2>
 
                     <p className="mt-2 text-sm text-muted-foreground">
-                        Search for a customer using their customer ID.
+                        Search for a customer by ID, name, username, or email.
                     </p>
 
-                    <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                    <div className="mt-4">
                         <input
-                            type="number"
-                            placeholder="Enter Customer ID"
+                            type="text"
+                            value={customerSearch}
+                            onChange={(event) =>
+                                setCustomerSearch(event.target.value)
+                            }
+                            placeholder="Search customers..."
                             className="w-full rounded-lg border bg-background px-4 py-2"
                         />
+                    </div>
 
-                        <button
-                            type="button"
-                            className="rounded-lg bg-primary px-6 py-2 text-primary-foreground"
-                        >
-                            Search
-                        </button>
+                    {/* Customer Search Results */}
+                    <div className="mt-4 space-y-2">
+                        {customerLoading ? (
+                            <p className="rounded-lg border bg-background p-4 text-sm text-muted-foreground">
+                                Loading customers...
+                            </p>
+                        ) : customerError ? (
+                            <p className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+                                {customerError}
+                            </p>
+                        ) : customerSearch.trim() === '' ? (
+                            <p className="text-sm text-muted-foreground">
+                                Enter a search term to find a customer.
+                            </p>
+                        ) : filteredCustomers.length === 0 ? (
+                            <p className="rounded-lg border bg-background p-4 text-sm text-muted-foreground">
+                                No customers match your search.
+                            </p>
+                        ) : (
+                            filteredCustomers.map((customer) => (
+                                <button
+                                    key={customer.id}
+                                    type="button"
+                                    onClick={() => setSelectedCustomer(customer)}
+                                    className="w-full rounded-lg border bg-background p-4 text-left transition hover:bg-accent"
+                                >
+                                    <p className="font-semibold">
+                                        {getCustomerFullName(customer)}
+                                    </p>
+
+                                    <p className="text-sm text-muted-foreground">
+                                        Customer ID: {customer.id}
+                                    </p>
+
+                                    <p className="text-sm text-muted-foreground">
+                                        Username: {customer.username}
+                                    </p>
+
+                                    <p className="text-sm text-muted-foreground">
+                                        Email: {customer.email}
+                                    </p>
+                                </button>
+                            ))
+                        )}
                     </div>
                 </section>
 
@@ -106,15 +179,59 @@ function EmployeeDashboardPage() {
                         Customer Accounts
                     </h2>
 
-                    <p className="mt-2 text-sm text-muted-foreground">
-                        Customer account information will appear here.
-                    </p>
+                    {selectedCustomer ? (
+                        <div className="mt-4 rounded-lg border bg-background p-4">
+                            <div className="flex items-center justify-between gap-3">
+                                <h3 className="font-semibold">
+                                    {getCustomerFullName(selectedCustomer)}
+                                </h3>
 
-                    <div className="mt-4 rounded-lg border bg-background p-4">
-                        <p className="text-muted-foreground text-sm">
-                            No customer selected.
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedCustomer(null)}
+                                    className="rounded-lg border px-3 py-1 text-sm"
+                                >
+                                    Clear
+                                </button>
+                            </div>
+
+                            <div className="mt-3 space-y-2 text-sm">
+                                <p>
+                                    <span className="font-medium">Customer ID:</span>{' '}
+                                    {selectedCustomer.id}
+                                </p>
+
+                                <p>
+                                    <span className="font-medium">Username:</span>{' '}
+                                    {selectedCustomer.username}
+                                </p>
+
+                                <p>
+                                    <span className="font-medium">First Name:</span>{' '}
+                                    {selectedCustomer.firstName}
+                                </p>
+
+                                <p>
+                                    <span className="font-medium">Last Name:</span>{' '}
+                                    {selectedCustomer.lastName}
+                                </p>
+
+                                <p>
+                                    <span className="font-medium">Email:</span>{' '}
+                                    {selectedCustomer.email}
+                                </p>
+
+                                <p>
+                                    <span className="font-medium">Role:</span>{' '}
+                                    {selectedCustomer.role}
+                                </p>
+                            </div>
+                        </div>
+                    ) : (
+                        <p className="mt-4 rounded-lg border bg-background p-4 text-sm text-muted-foreground">
+                            No customer selected. Search for and select a customer above.
                         </p>
-                    </div>
+                    )}
                 </section>
 
                 {/* Pending Applications */}
