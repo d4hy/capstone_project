@@ -1,7 +1,8 @@
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BASE_URL } from "@/config/api";
+import { useAuth } from "@/context/auth";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 
@@ -14,14 +15,22 @@ type Account = {
 };
 
 function JointAccountApply() {
+  // Get authenticated user and authenticatedFetch
+  const { authenticatedFetch, user: authenticatedUser } = useAuth();
+
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
   const [jointOwnerUsername, setJointOwnerUsername] = useState("");
   const [error, setError] = useState("");
 
-  const username = "leo";
-  const password = "PostmanBank123!";
+  // Authenticated user's information
+  const user = {
+    username: authenticatedUser?.username ?? "",
+    firstName: "leo",
+    lastName: "postman",
+    email: "leo@gmail.com",
+  };
 
   async function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,16 +42,23 @@ function JointAccountApply() {
       return;
     }
 
+    if (jointOwnerUsername.trim() === user.username) {
+      setError("You cannot create a joint account with yourself.");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
     try {
-      const response = await fetch(
-        `${BASE_URL}/accounts/jointapply?jointOwnerUsername=${encodeURIComponent(jointOwnerUsername.trim())}`,
+      // Send authenticated joint account application request
+      const response = await authenticatedFetch(
+        `/api/v1/accounts/jointapply?jointOwnerUsername=${encodeURIComponent(
+          jointOwnerUsername.trim()
+        )}`,
         {
           method: "POST",
           headers: {
-            Authorization: `Basic ${btoa(`${username}:${password}`)}`,
             "Content-Type": "application/json",
           },
         }
@@ -52,6 +68,7 @@ function JointAccountApply() {
 
       if (response.ok) {
         const accountData: Account = data;
+
         setAccount(accountData);
         setSuccess(true);
       } else {
@@ -64,7 +81,12 @@ function JointAccountApply() {
 
     } catch (error) {
       console.error("Request Failed:", error);
-      setError("Unable to connect to the server. Please try again.");
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to connect to the server. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -96,7 +118,8 @@ function JointAccountApply() {
             </p>
 
             <p className="mt-4 text-lg font-semibold">
-              Balance: ${Number(account.balance).toLocaleString("en-US", {
+              Balance: $
+              {Number(account.balance).toLocaleString("en-US", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}
@@ -133,6 +156,52 @@ function JointAccountApply() {
               Open a joint bank account with another registered customer.
             </p>
 
+            {/* Authenticated user's information */}
+            <h3 className="mt-6 text-lg font-semibold">
+              Your Information
+            </h3>
+
+            <dl className="mt-4 space-y-4">
+
+              <div>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  Username
+                </dt>
+                <dd className="mt-1 font-medium">
+                  {user.username}
+                </dd>
+              </div>
+
+              <div>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  First Name
+                </dt>
+                <dd className="mt-1">
+                  {user.firstName}
+                </dd>
+              </div>
+
+              <div>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  Last Name
+                </dt>
+                <dd className="mt-1">
+                  {user.lastName}
+                </dd>
+              </div>
+
+              <div>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  Email
+                </dt>
+                <dd className="mt-1">
+                  {user.email}
+                </dd>
+              </div>
+
+            </dl>
+
+            {/* Joint account application form */}
             <h3 className="mt-6 text-lg font-semibold">
               Joint Account Information
             </h3>
@@ -159,7 +228,9 @@ function JointAccountApply() {
                     name="jointOwnerUsername"
                     type="text"
                     value={jointOwnerUsername}
-                    onChange={(e) => setJointOwnerUsername(e.target.value)}
+                    onChange={(e) =>
+                      setJointOwnerUsername(e.target.value)
+                    }
                     placeholder="Enter partner's username"
                     autoComplete="off"
                     required
@@ -173,6 +244,7 @@ function JointAccountApply() {
 
               </fieldset>
 
+              {/* Error message */}
               {error && (
                 <p
                   role="alert"
@@ -188,7 +260,9 @@ function JointAccountApply() {
                 className="w-full"
                 disabled={loading || !jointOwnerUsername.trim()}
               >
-                {loading ? "Processing..." : "Apply for Joint Account"}
+                {loading
+                  ? "Processing..."
+                  : "Apply for Joint Account"}
               </Button>
 
             </form>
