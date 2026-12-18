@@ -16,6 +16,7 @@ import AdminDashboard from "@/components/AdminDashboard/AdminDashboardPage.tsx";
 import { AuthProvider } from '@/context/AuthProvider';
 import { dashboards, useAuth, type Role } from '@/context/auth';
 import { EmployeeRegistrationPage } from '@/pages/EmployeeRegistrationPage';
+import JointAccountApply from './components/CustomerDashboard/JointAccountApply/JointAccountApplication';
 import PersonalAccountApply from './components/CustomerDashboard/PersonalAccountApply/PersonalAccountApply';
 import ViewMyAccounts from './components/CustomerDashboard/ViewAccounts/ViewAccounts';
 import EmployeeDashboardPage from './pages/EmployeeDashboardPage';
@@ -45,9 +46,8 @@ function AppRoutes() {
         <Route path="/transfer" element={<FransferFromAtoB/>} />
         <Route path="/withdraw" element={<WithdrawForm />} />
         <Route path="/accounts" element={<ViewMyAccounts/>} />
-        <Route path="/accounts/apply" element={<PersonalAccountApply/>} />
-
-
+        <Route path="/accounts/personal/apply" element={<PersonalAccountApply/>} />
+        <Route path="/accounts/joint/apply" element={<JointAccountApply/>} />
 
       </Route>
 
