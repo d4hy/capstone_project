@@ -1,4 +1,5 @@
-import { BASE_URL } from "@/config/api";
+
+import { useAuth } from "@/context/auth";
 import { useEffect, useState } from "react";
 
 interface Account {
@@ -9,27 +10,28 @@ interface Account {
 }
 
 function ViewMyAccounts() {
+  const { authenticatedFetch } = useAuth();
+
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
 
-  // Basic authentication credentials
-  const username = "leo";
-  const password = "PostmanBank123!";
-
+  // Retrieve authenticated user's accounts
   useEffect(() => {
     const fetchAccounts = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${BASE_URL}/accounts`, {
-          method: "GET",
-          headers: {
-            Authorization: `Basic ${btoa(`${username}:${password}`)}`,
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await authenticatedFetch(
+          "/api/v1/accounts",
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
         if (!response.ok) {
           throw new Error(`HTTP Error: ${response.status}`);
@@ -37,23 +39,28 @@ function ViewMyAccounts() {
 
         const data: Account[] = await response.json();
         setAccounts(data);
+
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "Something went wrong"
+          err instanceof Error
+            ? err.message
+            : "Something went wrong"
         );
       } finally {
         setLoading(false);
       }
     };
 
-    fetchAccounts();
-  }, []);
+    void fetchAccounts();
+  }, [authenticatedFetch]);
 
+  // Calculate total balance
   const totalBalance = accounts.reduce(
     (total, account) => total + account.balance,
     0
   );
 
+  // Format currency
   const formatCurrency = (amount: number) =>
     amount.toLocaleString("en-US", {
       style: "currency",
@@ -77,7 +84,7 @@ function ViewMyAccounts() {
     return (
       <main className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">
-          Unable to load accounts due to role. {error}
+          Unable to load accounts. {error}
         </div>
       </main>
     );
@@ -147,7 +154,9 @@ function ViewMyAccounts() {
 
         {accounts.length === 0 ? (
           <div className="px-6 py-14 text-center">
-            <h3 className="font-semibold">No accounts found</h3>
+            <h3 className="font-semibold">
+              No accounts found
+            </h3>
 
             <p className="mt-1 text-sm text-muted-foreground">
               You currently have no accounts available.
