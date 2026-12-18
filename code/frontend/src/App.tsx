@@ -12,6 +12,12 @@ import Dashboard from './components/CustomerDashboard/Dashboard/Dashboard';
 import DepositForm from './components/CustomerDashboard/Deposit/DepositForm';
 import FransferFromAtoB from './components/CustomerDashboard/Transfer/FransferFromAtoB';
 import WithdrawForm from './components/CustomerDashboard/Withdraw/WithdrawForm';
+import AdminDashboard from '@/components/AdminDashboard/AdminDashboardPage';
+import JointAccountApply from './components/CustomerDashboard/JointAccountApply/JointAccountApplication';
+import PersonalAccountApply from './components/CustomerDashboard/PersonalAccountApply/PersonalAccountApply';
+import ViewMyAccounts from './components/CustomerDashboard/ViewAccounts/ViewAccounts';
+import EmployeeDashboardPage from './pages/EmployeeDashboardPage';
+
 function RequireRole({ role }: { role: Role }) {
   const { user, loading, unavailable } = useAuth();
   if (loading) return <p className="p-6" role="status">Checking your session…</p>;
@@ -22,36 +28,57 @@ function RequireRole({ role }: { role: Role }) {
   return <Outlet />;
 }
 
+function AppRoutes() {
+  const { user } = useAuth();
+
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/theme-preview" element={<ThemePreviewPage />} />
+      <Route element={user ? <Navigate to={dashboardPath[user.role]} replace /> : <Outlet />}>
+        <Route path="/register" element={<CustomerRegistrationPage />} />
+        <Route path="/login" element={<LoginPage />} />
+      </Route>
+
+      {/* Juan's Routes --> Dashboard */}
+      <Route element={<RequireRole role="CUSTOMER" />}>
+        <Route path={dashboardPath.CUSTOMER} element={<Dashboard />} />
+        <Route path="/deposit" element={<DepositForm />} />
+        <Route path="/transfer" element={<FransferFromAtoB />} />
+        <Route path="/withdraw" element={<WithdrawForm />} />
+        <Route path="/accounts" element={<ViewMyAccounts />} />
+        <Route path="/accounts/personal/apply" element={<PersonalAccountApply />} />
+        <Route path="/accounts/joint/apply" element={<JointAccountApply />} />
+      </Route>
+
+      {/* Stephen's Routes */}
+      <Route element={<RequireRole role="EMPLOYEE" />}>
+        <Route path={dashboardPath.EMPLOYEE} element={<EmployeeDashboardPage />} />
+      </Route>
+
+      {/* Lukas's Routes --> AdminDashboard */}
+      <Route element={<RequireRole role="ADMIN" />}>
+        <Route path={dashboardPath.ADMIN} element={
+          <>
+            <AdminDashboard />
+            <div className="px-6 pb-12">
+              <Link className="underline" to="/admin/employees/register">Register an employee</Link>
+            </div>
+          </>
+        } />
+        <Route path="/admin/employees/register" element={<EmployeeRegistrationPage />} />
+      </Route>
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Navbar />
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<CustomerRegistrationPage />} />
-          <Route path="/theme-preview" element={<ThemePreviewPage />} />
-          <Route element={<RequireRole role="CUSTOMER" />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/deposit" element={<DepositForm />} />
-            <Route path="/transfer" element={<FransferFromAtoB />} />
-            <Route path="/withdraw" element={<WithdrawForm />} />
-          </Route>
-          <Route element={<RequireRole role="EMPLOYEE" />}>
-            <Route path="/employee" element={<main className="p-6"><h1 className="text-2xl font-semibold">Employee dashboard</h1></main>} />
-          </Route>
-          <Route element={<RequireRole role="ADMIN" />}>
-            <Route path="/admin" element={
-              <main className="space-y-4 p-6">
-                <h1 className="text-2xl font-semibold">Admin dashboard</h1>
-                <Link className="underline" to="/admin/employees/register">Register an employee</Link>
-              </main>
-            } />
-            <Route path="/admin/employees/register" element={<EmployeeRegistrationPage />} />
-          </Route>
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <AppRoutes />
       </AuthProvider>
     </BrowserRouter>
   );

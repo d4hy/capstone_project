@@ -6,8 +6,8 @@ export type CurrentUser = { id: number; username: string; role: Role };
 
 export const dashboardPath: Record<Role, string> = {
   CUSTOMER: '/dashboard',
-  EMPLOYEE: '/employee',
-  ADMIN: '/admin',
+  EMPLOYEE: '/employeeDashboard',
+  ADMIN: '/adminDashboard',
 };
 
 export const AuthContext = createContext<{

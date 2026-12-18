@@ -22,6 +22,8 @@ Own frontend setup, registration, and the shared Tailwind styling. Lead the brow
 - [x] Configure Spring Security's Argon2id password encoder and verify registration and sign-in against disposable PostgreSQL.
 - [ ] Coordinate the shared capstone database bootstrap or approved resets of existing PBKDF2 credentials before deploying Argon2id-only authentication.
 - [x] Mount `/admin/employees/register` behind the ADMIN route guard, supply the session-aware API client, and link it from the admin dashboard route.
+- [x] Replace the admin dashboard's hardcoded Basic Auth credentials with the session-aware API client during session-based authentication integration.
+- [ ] Verify that a signed-in admin can load and refresh accounts and that customers are denied access.
 - [ ] Verify both forms against the capstone database, including successful registration, persistence after restart, duplicate usernames, safe responses, and fixed CUSTOMER/EMPLOYEE roles. Verify rejection of unauthorized employee creation.
   - Both APIs passed these checks against disposable PostgreSQL. The employee screen passed browser checks with mocked responses. Verification through the guarded route against the team's capstone database is pending.
 - [ ] Coordinate a deployed browser smoke test with one check per feature owner. Verify both registration forms through the deployed frontend and review Cong's sign-in screens for consistency with the shared styles.

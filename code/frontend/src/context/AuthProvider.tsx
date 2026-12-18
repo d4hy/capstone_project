@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AuthContext, type CurrentUser } from '@/context/auth';
 import { apiFetch } from '@/lib/api';
 
@@ -47,12 +47,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }
 
-  async function authenticatedFetch(...args: Parameters<typeof apiFetch>) {
+  const authenticatedFetch = useCallback(async (...args: Parameters<typeof apiFetch>) => {
     const response = await apiFetch(...args);
     // A restart or idle timeout can invalidate a session while the SPA is still open.
-    if (response.status === 401) setUser(null);
+    if (response.status === 401) setUser(current => current === user ? null : current);
     return response;
-  }
+  }, [user]);
 
   return (
     <AuthContext.Provider value={{ user, loading, unavailable, signIn, signOut, authenticatedFetch }}>
