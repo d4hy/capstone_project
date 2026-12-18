@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 
 
 import { Input } from "@/components/ui/input";
-import { BASE_URL } from "@/config/api";
+import { useAuth } from "@/context/auth";
 import { CheckCircle } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "../Dashboard/Dashboard";
@@ -27,8 +27,11 @@ import "../Dashboard/Dashboard";
  * **useEffect**: Handles initial focus and timer cleanup.
  */
 
-
 function WithdrawForm() {
+  // Get authenticatedFetch from authentication context
+  const { authenticatedFetch } = useAuth();
+  
+
   const amountRef = useRef<HTMLInputElement>(null);
   const accountIdRef = useRef<HTMLInputElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -40,9 +43,6 @@ function WithdrawForm() {
   const [accountNumber, setAccountNumber] = useState<number | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const username = "emma";
-  const password = "PostmanBank123!";
 
   // Focus Account ID when component loads
   useEffect(() => {
@@ -104,24 +104,24 @@ function WithdrawForm() {
     setError("");
 
     try {
-      const response = await fetch(
-        `${BASE_URL}/accounts/${numericAccountId}/withdraw?amount=${numericAmount}`,
+      // Send authenticated withdrawal request
+      const response = await authenticatedFetch(
+        `/api/v1/accounts/${numericAccountId}/withdraw?amount=${numericAmount}`,
         {
           method: "PATCH",
-          headers: {
-            Authorization: `Basic ${btoa(`${username}:${password}`)}`,
-          },
         }
       );
 
       const data = await response.json();
 
+      // Handle unsuccessful response
       if (!response.ok) {
         console.error("Withdraw failed:", data);
         setError(data.detail || data.title || "Withdrawal failed.");
         return;
       }
 
+      // Store updated account information
       setAccountNumber(data.id);
       setBalance(data.balance);
 
@@ -139,7 +139,11 @@ function WithdrawForm() {
 
     } catch (error) {
       console.error("Error processing withdrawal:", error);
-      setError("Unable to connect to the server.");
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to connect to the server."
+      );
     } finally {
       setLoading(false);
     }
@@ -228,6 +232,7 @@ function WithdrawForm() {
 
               </fieldset>
 
+              {/* Withdrawal amount preview */}
               <p className="text-sm font-medium">
                 Withdrawal amount: $
                 {!error && amount
@@ -266,6 +271,3 @@ function WithdrawForm() {
 }
 
 export default WithdrawForm;
-
-
-
