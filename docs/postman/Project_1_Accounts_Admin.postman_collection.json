@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Project 1 - Accounts and Admin",
-    "description": "Presentation collection with fixed fictional demo identities. Run reset-demo.sql before repeating. Set adminUsername/adminPassword privately. Database-generated IDs are saved automatically. Request order: three setup requests, live presentation sequence, then additional Q&A checks. During the timed demo, follow only the live sequence. The collection pre-request script opens a temporary session as the specified demo user and adds a CSRF header for writes. Requests use No Auth in the Authorization tab.",
+    "description": "Presentation collection with fixed fictional demo identities. Configure the backend and reset-demo.sql for the same disposable capstone schema before repeating. Provision an ADMIN with an Argon2id credential and set adminUsername/adminPassword privately. Database-generated IDs are saved automatically. Request order: three setup requests, live presentation sequence, then additional Q&A checks. During the timed demo, follow only the live sequence. The collection pre-request script opens a temporary session as the specified demo user and adds a CSRF header for writes. Requests use No Auth in the Authorization tab.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

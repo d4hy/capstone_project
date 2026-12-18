@@ -27,7 +27,7 @@ erDiagram
     bank_users {
         BIGSERIAL id PK
         VARCHAR username UK "50 characters"
-        VARCHAR password_hash "255 characters; salted password hash"
+        VARCHAR password_hash "255 characters; encoded Argon2id hash"
         VARCHAR first_name "100 characters"
         VARCHAR last_name "100 characters"
         VARCHAR email "254 characters"

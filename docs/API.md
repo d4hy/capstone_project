@@ -11,18 +11,19 @@ This guide covers the shared setup, David's user API, and Alexander's bank accou
 
 ### Database and private configuration
 
-The same RDS instance, database, username, and password can be reused from Project 0. Use a separate `project_1` schema to keep Project 0's tables and presentation data separate. A local `.env` has been copied from Project 0 with `currentSchema=project_1` added to its URL. `.env` is ignored by Git; `.env.example` documents the Project 1 schema and optional bootstrap flag.
+Use an isolated capstone schema, such as `project_2`, to keep Project 1 data separate from the new authentication implementation. The team can reuse an authorized RDS instance and database while keeping schemas separate. Copy `.env.example` to your private `.env` and set the schema in `DB_URL` to the one selected by the team.
 
 In DBeaver or another PostgreSQL SQL client, connect to your existing database and:
 
-1. Run [create-project-1-schema.sql](../code/backend/src/main/resources/db/create-project-1-schema.sql). Your database login needs permission to create schemas.
-2. Set the connection's active schema to `project_1`, or execute `SET search_path TO project_1;` in the same SQL session.
+1. Run [create-project-2-schema.sql](../code/backend/src/main/resources/db/create-project-2-schema.sql). Your database login needs permission to create schemas.
+2. Set the connection's active schema to `project_2`, or execute `SET search_path TO project_2;` in the same SQL session. Substitute the team's actual capstone schema if it differs.
 3. Run [schema.sql](../code/backend/src/main/resources/db/schema.sql) in that schema. It creates the user, account, and ownership tables without removing existing data.
 4. When upgrading existing tables, run [001_add_admin_role.sql](../code/backend/src/main/resources/db/migrations/001_add_admin_role.sql) if ADMIN is not yet allowed, and [002_add_closed_accounts.sql](../code/backend/src/main/resources/db/migrations/002_add_closed_accounts.sql) to allow CLOSED accounts. `CREATE TABLE IF NOT EXISTS` alone does not update existing constraints.
 5. Install [account-procedures.sql](../code/backend/src/main/resources/db/account-procedures.sql) in the same schema. Admin closure invokes this procedure; see [account closure and stored procedure](#account-closure-and-stored-procedure). The closure migration and procedure were installed in the Project 1 RDS schema on 2026-12-03; Spring Boot startup/JPA validation passed with bootstrap disabled.
-6. For the master ADMIN in the new schema, set `BANK_BOOTSTRAP_ENABLED=true` in your private `.env` and supply `MASTER_EMPLOYEE_USERNAME` and `MASTER_EMPLOYEE_PASSWORD`. The variable names are retained for compatibility; the created role is ADMIN. After provisioning, turn the flag off. An existing ADMIN must have matching credentials; an existing EMPLOYEE or CUSTOMER with that username produces a conflict rather than being promoted. Bootstrap is off by default.
+6. For the master ADMIN in the new schema, set `BANK_BOOTSTRAP_ENABLED=true` in your private `.env` and supply `MASTER_EMPLOYEE_USERNAME` and `MASTER_EMPLOYEE_PASSWORD`. The variable names are retained for compatibility. The created role is ADMIN and the password is encoded with Argon2id. After provisioning, turn the flag off. An existing ADMIN must have matching credentials in the supported format, while an existing EMPLOYEE or CUSTOMER with that username produces a conflict. Bootstrap is off by default.
+7. Optionally run [sample-data.sql](../code/backend/src/main/resources/db/sample-data.sql) in the selected capstone schema to insert fictional practice customers. Fresh sample passwords use Argon2id. Re-running preserves existing accounts and password hashes.
 
-The URL format is `jdbc:postgresql://your-endpoint:5432/your_database?sslmode=require&currentSchema=project_1`. The schema must exist before startup. `code/backend/src/main/resources/application.yml` references `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, preserving the Project 0 variable names. Keep shared settings and defaults in YAML and private values in `.env`. Quoted `.env` values are supported; process environment values override `.env`. No credentials belong in Git or the Postman collection.
+The URL format is `jdbc:postgresql://your-endpoint:5432/your_database?sslmode=require&currentSchema=project_2`. The schema must exist before startup. `code/backend/src/main/resources/application.yml` references `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, preserving the Project 0 variable names. Keep shared settings and defaults in YAML and private values in `.env`. Quoted `.env` values are supported and process environment values override `.env`. Keep real credentials out of Git and the exported Postman collections.
 
 Startup uses Hibernate `ddl-auto: validate` and disables automatic SQL initialization. It does not create or migrate tables. The Project 1 RDS schema contains all three tables, the ADMIN role constraint, the CLOSED status constraint, and the closure procedure. The migration and procedure were installed on 2026-12-03, and Spring Boot startup/JPA validation passed with bootstrap disabled.
 
@@ -41,7 +42,21 @@ The application follows controller ? service ? repository using Spring Boot 4.2.
 
 ### Authentication
 
-Spring Security manages a server-side session. The login filter verifies the password against the existing PBKDF2 hash. The session stores the user's ID, and later requests resolve the current role from the database before service-level role and ownership checks. The browser keeps the session ID in an `HttpOnly`, `SameSite=Lax` cookie. Sessions expire after 20 idle minutes and end when the backend restarts.
+Spring Security manages a server-side session. Passwords use Argon2id with 19 MiB of memory, two iterations, and parallelism of one. The login filter delegates verification to the Spring Security `PasswordEncoder` bean. The session stores the user's ID, and later requests resolve the current role from the database before service-level role and ownership checks. The browser keeps the session ID in an `HttpOnly`, `SameSite=Lax` cookie. Sessions expire after 20 idle minutes and end when the backend restarts.
+
+The [password configuration bean](../code/backend/src/main/java/org/example/config/PasswordConfig.java) uses Spring Security's `Argon2PasswordEncoder`. The `bank_users.password_hash` column remains `VARCHAR(255)` and stores the Argon2id algorithm, version, parameters, random salt, and digest as one encoded value.
+
+Existing PBKDF2 accounts need an approved password reset or recreation in disposable development data before they can sign in with the Argon2id-only backend. The API currently has no password-reset endpoint, and changing `MASTER_EMPLOYEE_PASSWORD` in `.env` does not reset an existing ADMIN. For a fresh capstone schema, bootstrap a new master ADMIN, then use the registration APIs to create new demo users. Coordinate approved resets with the team if existing shared accounts must be preserved.
+
+To check password-format compatibility before deployment, select the intended schema and run this read-only query. It reports counts by role without returning usernames or hashes. A matching prefix identifies the stored format but does not verify a password.
+
+```sql
+SELECT role,
+       COUNT(*) FILTER (WHERE password_hash LIKE '$argon2id$%') AS argon2id_accounts,
+       COUNT(*) FILTER (WHERE password_hash NOT LIKE '$argon2id$%') AS incompatible_accounts
+FROM bank_users
+GROUP BY role;
+```
 
 | Method and path | Contract |
 | --- | --- |
@@ -174,9 +189,9 @@ return 400 (Bad Request). Closure's admin restriction returns 403 (Forbidden). U
 
 ### Account closure and stored procedure
 
-Run these scripts manually in the intended PostgreSQL Project 1 schema before using closure:
+Run these scripts manually in the intended PostgreSQL application schema before using closure.
 
-1. Set the active schema with `SET search_path TO project_1;`. For a fresh database, first run
+1. Set the active schema with `SET search_path TO project_2;` (substitute the team's chosen schema). For a fresh database, first run
    [schema.sql](../code/backend/src/main/resources/db/schema.sql) there.
 2. For existing account tables, run [002_add_closed_accounts.sql](../code/backend/src/main/resources/db/migrations/002_add_closed_accounts.sql).
    It replaces the status constraint and renames any existing `CANCELLED` values to `CLOSED`
@@ -195,8 +210,8 @@ consistent with [PostgreSQL CALL transaction rules](https://www.postgresql.org/d
 
 ### Automated tests
 
-`mvn verify` with PostgreSQL tests enabled passed all 147 tests, including five actual PostgreSQL
-tests, with 100% service line coverage. The five PostgreSQL tests are skipped by default.
+`mvn verify` on the Argon2id-only branch with disposable PostgreSQL tests enabled passed all 155 tests, including five actual PostgreSQL
+tests, and met the service line coverage requirement. The five PostgreSQL tests are skipped by default.
 
 `BankingApiIntegrationTest` uses real HTTP handlers, services, password checks, and JPA against
 isolated H2 tables. It covers account routes, admin access, approvals and denials, joint-owner access,
@@ -204,7 +219,7 @@ unauthorized access, invalid inputs, persisted money movements, rollback, and ab
 overlapping authentication routes. Existing user tests run in the same build.
 `BankingControllerExceptionTest` checks local database-error handling without controller advice.
 
-User HTTP/JPA tests also cover customer and employee registration, role restrictions, credential-safe responses, and repeatable ADMIN migration. Authentication and bootstrap tests cover invalid user state, duplicate-insert races, concurrent startup, password preservation, and rejection of conflicting non-admin accounts. `UserControllerExceptionTest` verifies that database failures are handled locally without exposing database details. Account persistence tests cover joint ownership, transfer rollback, concurrent withdrawals, opposite transfers, and stale account refreshes.
+User HTTP/JPA tests also cover customer and employee registration, role restrictions, credential-safe responses, and repeatable ADMIN role migration. `PasswordConfigTest` verifies Argon2id parameters, fresh salts, long passwords, and rejection of unsupported password formats. Authentication and bootstrap tests cover invalid user state, duplicate-insert races, concurrent startup, password preservation, and rejection of conflicting non-admin accounts. `UserControllerExceptionTest` verifies that database failures are handled locally without exposing database details. Account persistence tests cover joint ownership, transfer rollback, concurrent withdrawals, opposite transfers, and stale account refreshes.
 
 ### PostgreSQL integration tests
 
@@ -227,7 +242,7 @@ and serialization of a racing deposit behind the closure lock.
 
 The presentation collections contain literal demo usernames and fictional passwords matching the [presentation script](PROJECT_1_PRESENTATION_SCRIPT.md). The default `baseUrl` is `http://localhost:8080`. Reimport the collections after updating. Their pre-request scripts sign in as the selected demo actor and attach the session cookie and CSRF header. Import [Project_1_Demo.postman_environment.json](postman/Project_1_Demo.postman_environment.json) or set `adminUsername` and private `adminPassword` in an environment.
 
-Before repeating, execute [reset-demo.sql](postman/reset-demo.sql) in DBeaver against the Project 1 database. It deletes only the five fixed demo users and their accounts, preserves unrelated records and the master admin, and refuses unexpected identities or shared non-demo ownership. It clears unfinished transactions first; finish other SQL work on that connection before running it. Check Output for `Demo reset complete` and the removed counts.
+Before repeating, connect DBeaver to the intended disposable demo database and set `demo_schema` in [reset-demo.sql](postman/reset-demo.sql) to the selected schema (the default is `project_2`). Execute the entire script. It deletes only the five fixed demo users and their accounts, preserves unrelated records and the master admin, and refuses unexpected identities or shared non-demo ownership. It clears unfinished transactions first, so finish other SQL work on that connection before running it. Check Output for `Demo reset complete`, the selected schema, and the removed counts. Re-register users through the saved API requests to obtain Argon2id hashes. Ensure the master admin can already authenticate with an Argon2id credential.
 
 Import both collections; their saved URLs target the application at `http://localhost:8080`. Supply private `adminUsername` and `adminPassword` environment values. Keep real credentials out of Git and exported collections. Run each collection in order against the intended test schema.
 
@@ -237,7 +252,7 @@ Import both collections; their saved URLs target the application at `http://loca
 | Bank Accounts | [Project_1_Accounts_Admin.postman_collection.json](postman/Project_1_Accounts_Admin.postman_collection.json) | 42 | 136 |
 | **Total** | | **59** | **186** |
 
-The latest literal-value collections passed against isolated local PostgreSQL: **59 requests and 186 assertions**, including exact error details and matching HTTP/body error status codes. Earlier 132-assertion results below describe the previous collection version.
+Both collections passed against the Argon2id-only session backend and an isolated PostgreSQL capstone schema: **59 saved requests and 186 assertions**, with no failures. Newman recorded 311 HTTP requests including the scripted login, CSRF, and logout calls. Fresh master-admin provisioning and both SQL sample logins also passed. The reset script preserved the master ADMIN, sample accounts, and the unrelated Project 1 schema, and refused to delete a demo account shared with a non-demo owner. Earlier 132-assertion results below describe the previous collection version.
 
 The user collection uses fixed demo customer and employee usernames and saves the generated `customerId`. It covers registration, duplicate usernames, staff/admin reads, denied access, missing or incorrect credentials, missing customers, and validation. Its protected employee-registration request creates the employee used for subsequent staff reads.
 

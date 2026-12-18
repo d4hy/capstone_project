@@ -8,7 +8,7 @@ import org.example.exception.ValidationException;
 import org.example.repository.BankAccountRepository;
 import org.example.repository.UserRepository;
 import org.example.service.BankingService;
-import org.example.util.PasswordHasher;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -56,7 +56,7 @@ class PostgresAccountIntegrationTest {
     @Autowired private UserRepository users;
     @Autowired private BankAccountRepository accounts;
     @Autowired private BankingService banking;
-    @Autowired private PasswordHasher passwords;
+    @Autowired private PasswordEncoder passwords;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private DataSource dataSource;
     @Autowired private PlatformTransactionManager transactions;
@@ -80,7 +80,7 @@ class PostgresAccountIntegrationTest {
         jdbc.execute(new ClassPathResource("db/account-procedures.sql").getContentAsString(StandardCharsets.UTF_8));
         accounts.deleteAll();
         users.deleteAll();
-        String hash = passwords.hash(PASSWORD);
+        String hash = passwords.encode(PASSWORD);
         alice = user("alice", hash, Role.CUSTOMER);
         bob = user("bob", hash, Role.CUSTOMER);
         admin = user("admin", hash, Role.ADMIN);

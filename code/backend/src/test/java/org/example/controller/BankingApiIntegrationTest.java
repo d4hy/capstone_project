@@ -7,7 +7,7 @@ import org.example.entity.UserEntity;
 import org.example.repository.BankAccountRepository;
 import org.example.repository.UserRepository;
 import org.example.service.BankingService;
-import org.example.util.PasswordHasher;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,7 +46,7 @@ class BankingApiIntegrationTest {
     @Autowired private UserRepository users;
     @Autowired private BankAccountRepository accounts;
     @Autowired private BankingService banking;
-    @Autowired private PasswordHasher passwords;
+    @Autowired private PasswordEncoder passwords;
     private UserEntity alice;
     private UserEntity bob;
     private UserEntity employee;
@@ -56,7 +56,7 @@ class BankingApiIntegrationTest {
     void setUp() {
         accounts.deleteAll();
         users.deleteAll();
-        String hash = passwords.hash(PASSWORD);
+        String hash = passwords.encode(PASSWORD);
         alice = user("alice", hash, Role.CUSTOMER);
         bob = user("bob", hash, Role.CUSTOMER);
         employee = user("staff", hash, Role.EMPLOYEE);

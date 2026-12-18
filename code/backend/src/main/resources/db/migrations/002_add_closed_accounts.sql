@@ -1,4 +1,4 @@
--- Run in the intended Project 1 schema. Retains all account rows, balances and ownership links.
+-- Run in the intended application schema. Retains all account rows, balances and ownership links.
 BEGIN;
 ALTER TABLE bank_accounts DROP CONSTRAINT IF EXISTS bank_accounts_status_valid;
 -- Upgrade any accounts saved under the previous status name as well.

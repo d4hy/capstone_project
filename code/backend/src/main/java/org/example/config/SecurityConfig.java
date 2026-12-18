@@ -36,7 +36,7 @@ public class SecurityConfig {
             public Authentication authenticate(Authentication request) {
                 try {
                     // The login filter creates an untrusted token from the submitted form. This
-                    // provider validates it using the existing PBKDF2 hashes and returns a trusted
+                    // provider verifies the stored Argon2id hash and returns a trusted
                     // token with just the user's ID. Passwords and JPA entities never enter the session.
                     long userId = auth.login(request.getName(), (String) request.getCredentials()).getId();
                     return UsernamePasswordAuthenticationToken.authenticated(userId, null, List.of());

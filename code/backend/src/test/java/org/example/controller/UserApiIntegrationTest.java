@@ -5,7 +5,7 @@ import org.example.entity.UserEntity;
 import org.example.exception.ValidationException;
 import org.example.repository.UserRepository;
 import org.example.service.AuthService;
-import org.example.util.PasswordHasher;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +49,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class UserApiIntegrationTest {
     private static final String PASSWORD = "test-password:with-colon";
+    // PBKDF2-HMAC-SHA256 test vector for PASSWORD, with a fixed 16-byte salt.
+    private static final String LEGACY_HASH =
+            "pbkdf2_sha256$210000$MDEyMzQ1Njc4OWFiY2RlZg==$97TZWHZhs8jj7183k39lFFl1m4krCZMARgkmrU5fPgU=";
     private static final String BODY = """
             {"username":" Alice_1 ","password":"good-password1","firstName":" Alice ",
              "lastName":" Baker ","email":" alice@example.com "}
@@ -56,7 +59,7 @@ class UserApiIntegrationTest {
 
     @Autowired private MockMvc mvc;
     @Autowired private UserRepository repository;
-    @Autowired private PasswordHasher passwords;
+    @Autowired private PasswordEncoder passwords;
     @Autowired private AuthService auth;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private DataSource dataSource;
@@ -67,7 +70,7 @@ class UserApiIntegrationTest {
     @BeforeEach
     void setUp() {
         repository.deleteAll();
-        String hash = passwords.hash(PASSWORD);
+        String hash = passwords.encode(PASSWORD);
         employee = createUser("staff", hash, "Emma", "Staff", "staff@example.com", Role.EMPLOYEE);
         admin = createUser("admin", hash, "Ada", "Admin", "admin@example.com", Role.ADMIN);
         customer = createUser("customer", hash, "Chris", "Customer", "customer@example.com", Role.CUSTOMER);
@@ -84,7 +87,7 @@ class UserApiIntegrationTest {
         UserEntity master = auth.ensureMasterAdmin(" MASTER.EMPLOYEE ", PASSWORD);
         assertEquals(Role.ADMIN, repository.findById(master.getId()).orElseThrow().getRole());
         assertNotEquals(PASSWORD, master.getPasswordHash());
-        assertTrue(passwords.verify(PASSWORD, master.getPasswordHash()));
+        assertTrue(passwords.matches(PASSWORD, master.getPasswordHash()));
 
         UserEntity repeated = auth.ensureMasterAdmin("master.employee", PASSWORD);
         assertEquals(master.getId(), repeated.getId());
@@ -116,7 +119,7 @@ class UserApiIntegrationTest {
             assertEquals(Role.ADMIN, one.getRole());
             assertEquals(Role.ADMIN, two.getRole());
             assertEquals(4, repository.count());
-            assertTrue(passwords.verify(PASSWORD, repository.findByUsername("parallel.admin")
+            assertTrue(passwords.matches(PASSWORD, repository.findByUsername("parallel.admin")
                     .orElseThrow().getPasswordHash()));
         } finally {
             executor.shutdownNow();
@@ -152,7 +155,8 @@ class UserApiIntegrationTest {
 
         UserEntity saved = repository.findByUsername("alice_1").orElseThrow();
         assertNotEquals("good-password1", saved.getPasswordHash());
-        assertTrue(passwords.verify("good-password1", saved.getPasswordHash()));
+        assertTrue(saved.getPasswordHash().startsWith("$argon2id$"));
+        assertTrue(passwords.matches("good-password1", saved.getPasswordHash()));
         assertEquals(Role.CUSTOMER, repository.findById(saved.getId()).orElseThrow().getRole());
     }
 
@@ -206,7 +210,8 @@ class UserApiIntegrationTest {
                     .andExpect(jsonPath("$[0].id").value(customer.getId()))
                     .andExpect(jsonPath("$[0].role").value("CUSTOMER"))
                     .andExpect(jsonPath("$[0].passwordHash").doesNotExist())
-                    .andExpect(content().string(not(containsString("pbkdf2"))));
+                    .andExpect(content().string(not(containsString("pbkdf2"))))
+                    .andExpect(content().string(not(containsString("$argon2id$"))));
             mvc.perform(signedIn(mvc, get("/api/v1/customers/{id}", customer.getId()), username, PASSWORD))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.email").value("customer@example.com"))
@@ -232,6 +237,15 @@ class UserApiIntegrationTest {
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.detail").value("Invalid username or password."));
         }
+    }
+
+    @Test
+    void legacyPasswordRequiresResetBeforeLogin() throws Exception {
+        UserEntity legacy = createUser("legacy.staff", LEGACY_HASH, "Legacy", "Staff",
+                "legacy@example.com", Role.EMPLOYEE);
+
+        login(mvc, legacy.getUsername(), PASSWORD, null).andExpect(status().isUnauthorized());
+        assertEquals(LEGACY_HASH, repository.findById(legacy.getId()).orElseThrow().getPasswordHash());
     }
 
     @Test
@@ -327,7 +341,7 @@ class UserApiIntegrationTest {
 
         UserEntity saved = repository.findByUsername("new.staff").orElseThrow();
         assertEquals(Role.EMPLOYEE, saved.getRole());
-        assertTrue(passwords.verify("new-staff-password", saved.getPasswordHash()));
+        assertTrue(passwords.matches("new-staff-password", saved.getPasswordHash()));
         assertNotEquals("new-staff-password", saved.getPasswordHash());
         mvc.perform(signedIn(mvc, get("/api/v1/customers"), "new.staff", "new-staff-password"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(1)));
@@ -381,7 +395,7 @@ class UserApiIntegrationTest {
         new ResourceDatabasePopulator(new ClassPathResource("db/migrations/001_add_admin_role.sql")).execute(dataSource);
 
         assertTrue(repository.findById(customer.getId()).isPresent());
-        UserEntity saved = createUser("new.admin", passwords.hash(PASSWORD), "New", "Admin", "a@example.com", Role.ADMIN);
+        UserEntity saved = createUser("new.admin", passwords.encode(PASSWORD), "New", "Admin", "a@example.com", Role.ADMIN);
         assertEquals(Role.ADMIN, repository.findById(saved.getId()).orElseThrow().getRole());
     }
 }
