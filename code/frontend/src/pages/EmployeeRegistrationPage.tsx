@@ -1,10 +1,9 @@
 import { RegistrationForm } from '@/components/RegistrationForm';
 
-type EmployeeRegistrationPageProps = {
-  authenticatedFetch: (path: string, options: RequestInit) => Promise<Response>
-};
+import { useAuth } from '@/context/auth';
 
-export function EmployeeRegistrationPage({ authenticatedFetch }: EmployeeRegistrationPageProps) {
+export function EmployeeRegistrationPage() {
+  const { authenticatedFetch } = useAuth();
   return (
     <main className="mx-auto max-w-lg px-6 py-12 ">
       <section className="rounded-xl border bg-card p-6 text-card-foreground sm:p-8">

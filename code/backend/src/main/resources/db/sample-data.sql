@@ -1,6 +1,7 @@
 -- Optional practice data: run AFTER schema.sql in the application's database/schema.
 -- These are fictional application logins, not PostgreSQL or master credentials.
--- Both use the demo password SampleBank2026!, stored below only as salted PBKDF2 hashes.
+-- Both use the demo password SampleBank2026!, stored below only as salted Argon2id hashes.
+-- Existing PBKDF2 sample passwords require recreation or a reset before use.
 -- Re-running preserves existing sample logins, accounts, passwords, and balances.
 BEGIN;
 SET LOCAL lock_timeout = '10s';
@@ -26,7 +27,7 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM bank_users WHERE username = 'sample.ava') THEN
         INSERT INTO bank_users (username, password_hash, first_name, last_name, email, role)
         VALUES ('sample.ava',
-            'pbkdf2_sha256$210000$sQkhbDG/Y6oGz5Lvue1JqA==$BIb3tFt8HT3xnFQGYSVxk2rXWIaUnqPkcC8XZ7PUf9w=',
+            '$argon2id$v=19$m=19456,t=2,p=1$gznG/TZ3p8elt2CN8M8D0w$AsBoCCaM3TYpVkfqvpIqKTVcJkB6onNF+Bb2P02wBbo',
             'Ava', 'Morgan', 'ava.sample@example.com', 'CUSTOMER')
         RETURNING id INTO sample_user_id;
 
@@ -42,7 +43,7 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM bank_users WHERE username = 'sample.noah') THEN
         INSERT INTO bank_users (username, password_hash, first_name, last_name, email, role)
         VALUES ('sample.noah',
-            'pbkdf2_sha256$210000$MdeCFvV0WoEPRFUTwCDsBg==$ZWhlUzwl2dql2xDr6KzmX1XwOWxfTfDAo//LoJfikWM=',
+            '$argon2id$v=19$m=19456,t=2,p=1$qvGGeA8Y+4sLaRfRjeUKUg$rlCfIuQxElE0B6IgUwTcrfgipOdcrZ3vmBGsWBz/4G4',
             'Noah', 'Reed', 'noah.sample@example.com', 'CUSTOMER')
         RETURNING id INTO sample_user_id;
 

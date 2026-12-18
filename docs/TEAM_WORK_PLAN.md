@@ -19,9 +19,11 @@ Own frontend setup, registration, and the shared Tailwind styling. Lead the brow
 - [x] Extract shared registration fields, validation, and feedback. Document the Tailwind layout, button, field, error, and focus patterns using customer registration as the desktop and mobile example.
 - [x] Build the customer registration form to match `CreateUserRequest` and connect it to `POST /api/v1/customers` with success, validation, and duplicate-username feedback.
 - [x] Build employee registration with the shared form and an authenticated callback for `POST /api/v1/employees`.
-- [x] Mount `/admin/employees/register` behind Cong's ADMIN route guard and supply the authenticated API client.
-- [ ] Coordinate with Lukas to link `/admin/employees/register` from the admin dashboard.
-- [ ] During the session-based authentication integration, replace the admin dashboard's hardcoded Basic Auth credentials with the session-aware API client. Verify that a signed-in admin can load and refresh accounts and that customers are denied access.
+- [x] Configure Spring Security's Argon2id password encoder and verify registration and sign-in against disposable PostgreSQL.
+- [ ] Coordinate the shared capstone database bootstrap or approved resets of existing PBKDF2 credentials before deploying Argon2id-only authentication.
+- [x] Mount `/admin/employees/register` behind the ADMIN route guard, supply the session-aware API client, and link it from the admin dashboard route.
+- [x] Replace the admin dashboard's hardcoded Basic Auth credentials with the session-aware API client during session-based authentication integration.
+- [ ] Verify that a signed-in admin can load and refresh accounts and that customers are denied access.
 - [ ] Verify both forms against the capstone database, including successful registration, persistence after restart, duplicate usernames, safe responses, and fixed CUSTOMER/EMPLOYEE roles. Verify rejection of unauthorized employee creation.
   - Both APIs passed these checks against disposable PostgreSQL. The employee screen passed browser checks with mocked responses. Verification through the guarded route against the team's capstone database is pending.
 - [ ] Coordinate a deployed browser smoke test with one check per feature owner. Verify both registration forms through the deployed frontend and review Cong's sign-in screens for consistency with the shared styles.
@@ -55,9 +57,10 @@ Own the employee dashboard and application review. Lead the Jenkins pipeline.
 
 Own sign-in, sign-out, role-based access, and the frontend deployment to S3.
 
-- [ ] Build sign-in and sign-out for CUSTOMER, EMPLOYEE, and ADMIN. Own shared authentication state, route guards, and dashboard navigation.
-- [ ] Agree on a current-user API contract with the team. Implement the proposed `GET /api/v1/me` route using the existing HTTP Basic authentication and a safe user DTO. Test all three roles, missing credentials, and invalid credentials.
-- [ ] Provide the shared authenticated API client and local/production API URL configuration. Keep credentials out of URLs, logs, and persistent browser storage. Coordinate CORS and preflight handling with Lukas and verify deployed requests over HTTPS.
+- [x] Implement session sign-in and sign-out, shared authentication state, route guards, and role-based navigation for CUSTOMER, EMPLOYEE, and ADMIN. The staff dashboard routes are ready for the team workflows.
+- [x] Implement `GET /api/v1/me` backed by the Spring Security session and a safe user DTO. Test all roles, missing sessions, invalid credentials, CSRF, and logout.
+- [x] Provide the shared same-origin API client for the Vite proxy and HTTPS deployment. Keep passwords out of URLs, logs, and persistent browser storage.
+- [ ] Coordinate CloudFront `/api/*` routing with Lukas and verify deployed sessions over HTTPS using the [API guide](API.md#same-origin-https-deployment).
 - [ ] Build and publish the frontend to S3 with HTTPS delivery and support for refreshing nested routes. Verify that built assets contain no private configuration and give Stephen the tested publish and rollback commands.
 - [ ] Test sign-out, unauthorized navigation, and role routing on the deployed frontend. Review David's registration flow from account creation through first sign-in.
 

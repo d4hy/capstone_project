@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/api';
 import { Link } from 'react-router';
 import { RegistrationForm, type CreateUserRequest } from '@/components/RegistrationForm';
 
@@ -5,7 +6,7 @@ function registerCustomer(request: CreateUserRequest): Promise<Response> {
   // fetch sends this relative path to the frontend's origin (usually localhost:5173).
   // Vite matches /api in vite.config.ts, forwards the request to Spring Boot on
   // localhost:8080, then passes Spring Boot's response back to the browser.
-  return fetch('/api/v1/customers', {
+  return apiFetch('/api/v1/customers', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),

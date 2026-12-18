@@ -5,7 +5,7 @@ export type Customer = {
     lastName: string;
     email: string;
     role: string;
-}
+};
 
 export function searchCustomers(
     customers: Customer[],

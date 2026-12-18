@@ -1,3 +1,5 @@
+import type { apiFetch } from '@/lib/api';
+
 export type Account = {
     id: number;
     userId: number;
@@ -5,10 +7,7 @@ export type Account = {
     status: 'PENDING' | 'APPROVED' | 'DENIED' | 'CLOSED';
 };
 
-type AuthenticatedFetch = (
-    path: string,
-    options?: RequestInit
-) => Promise<Response>
+type AuthenticatedFetch = typeof apiFetch;
 
 // Retrieve pending applications
 export async function getPendingApplications(authenticatedFetch: AuthenticatedFetch): Promise<Account[]> {

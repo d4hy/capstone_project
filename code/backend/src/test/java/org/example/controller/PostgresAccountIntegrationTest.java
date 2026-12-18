@@ -8,7 +8,7 @@ import org.example.exception.ValidationException;
 import org.example.repository.BankAccountRepository;
 import org.example.repository.UserRepository;
 import org.example.service.BankingService;
-import org.example.util.PasswordHasher;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -17,7 +17,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.dao.DataAccessException;
-import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -29,13 +28,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import static org.example.controller.SessionRequests.signedIn;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -57,7 +56,7 @@ class PostgresAccountIntegrationTest {
     @Autowired private UserRepository users;
     @Autowired private BankAccountRepository accounts;
     @Autowired private BankingService banking;
-    @Autowired private PasswordHasher passwords;
+    @Autowired private PasswordEncoder passwords;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private DataSource dataSource;
     @Autowired private PlatformTransactionManager transactions;
@@ -81,7 +80,7 @@ class PostgresAccountIntegrationTest {
         jdbc.execute(new ClassPathResource("db/account-procedures.sql").getContentAsString(StandardCharsets.UTF_8));
         accounts.deleteAll();
         users.deleteAll();
-        String hash = passwords.hash(PASSWORD);
+        String hash = passwords.encode(PASSWORD);
         alice = user("alice", hash, Role.CUSTOMER);
         bob = user("bob", hash, Role.CUSTOMER);
         admin = user("admin", hash, Role.ADMIN);
@@ -92,22 +91,21 @@ class PostgresAccountIntegrationTest {
     void closureCallsTheActualProcedureAndKeepsJointOwnershipAndHistory() throws Exception {
         long joint = banking.applyForJointAccount(alice, "bob").getId();
         banking.reviewApplication(admin, joint, true);
-        mvc.perform(patch("/api/v1/accounts/{id}/close", joint).header(HttpHeaders.AUTHORIZATION, basic(admin)))
+        mvc.perform(signedIn(mvc, patch("/api/v1/accounts/{id}/close", joint), admin.getUsername(), PASSWORD))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CLOSED"))
                 .andExpect(jsonPath("$.balance").value(0))
                 .andExpect(jsonPath("$", aMapWithSize(4)));
         assertEquals(AccountStatus.CLOSED, accounts.findById(joint).orElseThrow().getStatus());
         assertEquals(List.of("alice", "bob"), accounts.findOwnerUsernames(joint));
         assertEquals(1, accounts.count());
-        mvc.perform(get("/api/v1/accounts").header(HttpHeaders.AUTHORIZATION, basic(bob)))
+        mvc.perform(signedIn(mvc, get("/api/v1/accounts"), bob.getUsername(), PASSWORD))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].status").value("CLOSED"));
-        mvc.perform(get("/api/v1/accounts/{id}/details", joint).header(HttpHeaders.AUTHORIZATION, basic(admin)))
+        mvc.perform(signedIn(mvc, get("/api/v1/accounts/{id}/details", joint), admin.getUsername(), PASSWORD))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CLOSED"));
         // Closure is idempotent, but approval must never reopen the record.
-        mvc.perform(patch("/api/v1/accounts/{id}/close", joint).header(HttpHeaders.AUTHORIZATION, basic(admin)))
+        mvc.perform(signedIn(mvc, patch("/api/v1/accounts/{id}/close", joint), admin.getUsername(), PASSWORD))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CLOSED"));
-        mvc.perform(put("/api/v1/applications/{id}", joint).param("approve", "true")
-                        .header(HttpHeaders.AUTHORIZATION, basic(employee)))
+        mvc.perform(signedIn(mvc, put("/api/v1/applications/{id}", joint).param("approve", "true"), employee.getUsername(), PASSWORD))
                 .andExpect(status().isBadRequest());
     }
 
@@ -119,20 +117,16 @@ class PostgresAccountIntegrationTest {
         banking.reviewApplication(admin, active, true);
         banking.deposit(admin, active, new BigDecimal("20.00"));
         for (UserEntity actor : List.of(alice, admin)) {
-            mvc.perform(patch("/api/v1/accounts/{id}/deposit", closed).param("amount", "1")
-                            .header(HttpHeaders.AUTHORIZATION, basic(actor)))
+            mvc.perform(signedIn(mvc, patch("/api/v1/accounts/{id}/deposit", closed).param("amount", "1"), actor.getUsername(), PASSWORD))
                     .andExpect(status().isBadRequest());
-            mvc.perform(patch("/api/v1/accounts/{id}/withdraw", closed).param("amount", "1")
-                            .header(HttpHeaders.AUTHORIZATION, basic(actor)))
+            mvc.perform(signedIn(mvc, patch("/api/v1/accounts/{id}/withdraw", closed).param("amount", "1"), actor.getUsername(), PASSWORD))
                     .andExpect(status().isBadRequest());
-            mvc.perform(patch("/api/v1/accounts/{id}/transfer", closed)
-                            .param("toAccountId", Long.toString(active)).param("amount", "1")
-                            .header(HttpHeaders.AUTHORIZATION, basic(actor)))
+            mvc.perform(signedIn(mvc, patch("/api/v1/accounts/{id}/transfer", closed)
+                            .param("toAccountId", Long.toString(active)).param("amount", "1"), actor.getUsername(), PASSWORD))
                     .andExpect(status().isBadRequest());
         }
-        mvc.perform(patch("/api/v1/accounts/{id}/transfer", active)
-                        .param("toAccountId", Long.toString(closed)).param("amount", "1")
-                        .header(HttpHeaders.AUTHORIZATION, basic(admin)))
+        mvc.perform(signedIn(mvc, patch("/api/v1/accounts/{id}/transfer", active)
+                        .param("toAccountId", Long.toString(closed)).param("amount", "1"), admin.getUsername(), PASSWORD))
                 .andExpect(status().isBadRequest());
         assertBalance(active, "20.00");
         assertBalance(closed, "0.00");
@@ -239,10 +233,6 @@ class PostgresAccountIntegrationTest {
         return users.saveAndFlush(new UserEntity(0, username, hash, "Test", "User", username + "@example.com", role));
     }
 
-    private String basic(UserEntity actor) {
-        return "Basic " + Base64.getEncoder().encodeToString(
-                (actor.getUsername() + ":" + PASSWORD).getBytes(StandardCharsets.UTF_8));
-    }
 
     private void assertBalance(long id, String expected) {
         assertEquals(new BigDecimal(expected), accounts.findById(id).orElseThrow().getBalance());

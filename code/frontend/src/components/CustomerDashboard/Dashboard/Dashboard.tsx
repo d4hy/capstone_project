@@ -29,8 +29,20 @@ function Dashboard() {
           </Button>
 
          <Button asChild variant="outline" size="lg" className="w-full">
-            <Link to="/transfer">
-              Transfer
+            <Link to="/accounts">
+              View my accounts
+            </Link>
+          </Button>
+
+         <Button asChild variant="outline" size="lg" className="w-full">
+            <Link to="/accounts/personal/apply">
+              Apply for an individual account
+            </Link>
+          </Button>
+
+          <Button asChild variant="outline" size="lg" className="w-full">
+            <Link to="/accounts/joint/apply">
+              Apply for a joint account
             </Link>
           </Button>
 

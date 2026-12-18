@@ -248,7 +248,11 @@ function EmployeeDashboardPage() {
 
                             <button
                                 type="button"
-                                onClick={() => void loadApplications()}
+                                onClick={() => {
+                                    setLoading(true);
+                                    setError('');
+                                    void loadApplications();
+                                }}
                                 disabled={loading}
                                 className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50"
                             >

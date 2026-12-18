@@ -5,8 +5,8 @@ import org.example.exception.DuplicateUsernameException;
 import org.example.entity.Role;
 import org.example.entity.UserEntity;
 import org.example.repository.UserRepository;
-import org.example.util.PasswordHasher;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,15 +15,15 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Owns credential validation and hashing independently of HTTP. BasicAuthentication adapts headers
+ * Owns credential validation and hashing independently of HTTP. The Spring Security provider adapts sign-in input
  * to login(), while UserService handles request/response DTOs and customer-information access.
  */
 @Service
 public class AuthService {
     private final UserRepository users;
-    private final PasswordHasher passwords;
+    private final PasswordEncoder passwords;
 
-    public AuthService(UserRepository users, PasswordHasher passwords) {
+    public AuthService(UserRepository users, PasswordEncoder passwords) {
         this.users = users;
         this.passwords = passwords;
     }
@@ -56,7 +56,7 @@ public class AuthService {
         }
         try {
             //An id of 0 means no database id yet
-            return users.saveAndFlush(new UserEntity(0, normalizedUsername, passwords.hash(password),
+            return users.saveAndFlush(new UserEntity(0, normalizedUsername, passwords.encode(password),
                     cleanFirstName, cleanLastName, cleanEmail, role));
             // Database constraints are defined in schema.sql.
         } catch (DataIntegrityViolationException exception) {
@@ -186,7 +186,7 @@ public class AuthService {
         }
         UserEntity master = existing.get();
         requirePersistedUser(master);
-        if (master.getRole() != Role.ADMIN || !passwords.verify(password, master.getPasswordHash())) {
+        if (master.getRole() != Role.ADMIN || !passwords.matches(password, master.getPasswordHash())) {
             throw new ValidationException("Master admin setup conflicts with an existing account. "
                     + "The configured .env username must be unused or belong to an ADMIN with the matching password.");
         }
@@ -194,8 +194,8 @@ public class AuthService {
     }
 
     /**
-     * Called by BasicAuthentication, not a separate /login route. Missing users and incorrect
-     * passwords produce the same message; verification does not update the stored user.
+     * Called by the Spring Security authentication provider. Missing users and incorrect
+     * passwords produce the same message. Verification does not update the stored user.
      */
     @Transactional(readOnly = true)
     public UserEntity login(String username, String password) {
@@ -205,7 +205,7 @@ public class AuthService {
             throw new ValidationException("Invalid username or password.");
         }
         Optional<UserEntity> user = users.findByUsername(normalizeUsername(username));
-        if (user.isEmpty() || !passwords.verify(password, user.get().getPasswordHash())) {
+        if (user.isEmpty() || !passwords.matches(password, user.get().getPasswordHash())) {
             throw new ValidationException("Invalid username or password.");
         }
         return user.get();

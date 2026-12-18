@@ -1,15 +1,30 @@
 import { Button } from '@/components/ui/button';
+import { dashboardPath, useAuth } from '@/context/auth';
 import { useTheme } from '@/context/theme';
 import { Landmark, Moon, Sun } from 'lucide-react';
+import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 
-import { dashboards, useAuth } from '@/context/auth';
-
 export function Navbar() {
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
+  const { user, loading, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    setSignOutError(false);
+    try {
+      await signOut();
+      navigate('/login', { replace: true });
+    } catch {
+      setSignOutError(true);
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
     <header className="border-b border-border bg-background">
@@ -29,16 +44,15 @@ export function Navbar() {
           {user ? (
             <>
               <Button asChild variant="ghost">
-                <NavLink to={dashboards[user.role]} className="aria-[current=page]:bg-accent">Dashboard</NavLink>
+                <NavLink to={dashboardPath[user.role]} className="aria-[current=page]:bg-accent">Dashboard</NavLink>
               </Button>
               <span className="text-sm text-muted-foreground">{user.username}</span>
-              <Button variant="outline" onClick={() => {
-                signOut();
-                navigate('/login', { replace: true });
-              }}>Sign out</Button>
+              <Button variant="outline" disabled={signingOut} onClick={handleSignOut}>Sign out</Button>
             </>
-          ) : (
+          ) : !loading && (
             <>
+              {/* asChild passes the Button styles and props to NavLink.
+                  Register renders as a single link styled like a button. */}
               <Button asChild variant="ghost">
                 <NavLink to="/register" className="aria-[current=page]:bg-accent">Register</NavLink>
               </Button>
@@ -53,6 +67,7 @@ export function Navbar() {
           </Button>
         </div>
       </nav>
+      {user && signOutError && <p className="px-5 pb-3 text-sm text-destructive" role="alert">Could not sign out. Try again.</p>}
     </header>
   );
 }
