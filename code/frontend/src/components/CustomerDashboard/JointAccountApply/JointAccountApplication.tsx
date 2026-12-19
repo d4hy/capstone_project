@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/auth";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 
 // Expected response after successfully creating a joint account
@@ -14,9 +14,19 @@ type Account = {
   status: string;
 };
 
+type User = {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
 function JointAccountApply() {
-  // Get authenticated user and authenticatedFetch
-  const { authenticatedFetch, user: authenticatedUser } = useAuth();
+  // Get authenticatedFetch
+  const { authenticatedFetch } = useAuth();
+
+  const [user, setUser] = useState<User | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -24,18 +34,51 @@ function JointAccountApply() {
   const [jointOwnerUsername, setJointOwnerUsername] = useState("");
   const [error, setError] = useState("");
 
-  // Authenticated user's information
-  const user = {
-    username: authenticatedUser?.username ?? "",
-    firstName: "leo",
-    lastName: "postman",
-    email: "leo@gmail.com",
-  };
+  // Fetch authenticated user's information
+  useEffect(() => {
+    async function getUser() {
+      try {
+        const response = await authenticatedFetch(
+          "/api/v1/me",
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to retrieve user information.");
+        }
+
+        const data: User = await response.json();
+
+        setUser(data);
+
+      } catch (error) {
+        console.error("Request Failed:", error);
+
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Unable to connect to the server."
+        );
+      }
+    }
+
+    getUser();
+  }, [authenticatedFetch]);
 
   async function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (loading) return;
+
+    if (!user) {
+      setError("Unable to retrieve your user information.");
+      return;
+    }
 
     if (!jointOwnerUsername.trim()) {
       setError("Please enter your joint partner's username.");
@@ -161,45 +204,51 @@ function JointAccountApply() {
               Your Information
             </h3>
 
-            <dl className="mt-4 space-y-4">
+            {!user ? (
+              <p className="mt-4 text-sm text-muted-foreground">
+                Loading your information...
+              </p>
+            ) : (
+              <dl className="mt-4 space-y-4">
 
-              <div>
-                <dt className="text-sm font-medium text-muted-foreground">
-                  Username
-                </dt>
-                <dd className="mt-1 font-medium">
-                  {user.username}
-                </dd>
-              </div>
+                <div>
+                  <dt className="text-sm font-medium text-muted-foreground">
+                    Username
+                  </dt>
+                  <dd className="mt-1 font-medium">
+                    {user.username}
+                  </dd>
+                </div>
 
-              <div>
-                <dt className="text-sm font-medium text-muted-foreground">
-                  First Name
-                </dt>
-                <dd className="mt-1">
-                  {user.firstName}
-                </dd>
-              </div>
+                <div>
+                  <dt className="text-sm font-medium text-muted-foreground">
+                    First Name
+                  </dt>
+                  <dd className="mt-1">
+                    {user.firstName}
+                  </dd>
+                </div>
 
-              <div>
-                <dt className="text-sm font-medium text-muted-foreground">
-                  Last Name
-                </dt>
-                <dd className="mt-1">
-                  {user.lastName}
-                </dd>
-              </div>
+                <div>
+                  <dt className="text-sm font-medium text-muted-foreground">
+                    Last Name
+                  </dt>
+                  <dd className="mt-1">
+                    {user.lastName}
+                  </dd>
+                </div>
 
-              <div>
-                <dt className="text-sm font-medium text-muted-foreground">
-                  Email
-                </dt>
-                <dd className="mt-1">
-                  {user.email}
-                </dd>
-              </div>
+                <div>
+                  <dt className="text-sm font-medium text-muted-foreground">
+                    Email
+                  </dt>
+                  <dd className="mt-1">
+                    {user.email}
+                  </dd>
+                </div>
 
-            </dl>
+              </dl>
+            )}
 
             {/* Joint account application form */}
             <h3 className="mt-6 text-lg font-semibold">
@@ -212,7 +261,7 @@ function JointAccountApply() {
               aria-busy={loading}
             >
 
-              <fieldset className="space-y-4" disabled={loading}>
+              <fieldset className="space-y-4" disabled={loading || !user}>
 
                 {/* Joint partner username */}
                 <div>
@@ -258,7 +307,7 @@ function JointAccountApply() {
                 type="submit"
                 size="lg"
                 className="w-full"
-                disabled={loading || !jointOwnerUsername.trim()}
+                disabled={loading || !user || !jointOwnerUsername.trim()}
               >
                 {loading
                   ? "Processing..."
