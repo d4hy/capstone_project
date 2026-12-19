@@ -25,45 +25,34 @@ function EmployeeDashboardPage() {
     const filteredCustomers = customerSearch.trim() ? searchCustomers(customers, customerSearch): [];
 
     // Retrieve all pending account applications
-    const loadApplications = useCallback(async () => {
-        setLoading(true); 
-        setError('');
-
-        try {
-            const applications = await getPendingApplications(authenticatedFetch);
-            setPendingApplications(applications);
-        } catch (err) {
-            setError(
-                err instanceof Error ? err.message: 'Unable to load pending applications.'
-            );
-        } finally {
-            setLoading(false);
-        }
+    const loadApplications = useCallback(() => {
+        return getPendingApplications(authenticatedFetch)
+            .then(setPendingApplications)
+            .catch(err => {
+                setError(
+                    err instanceof Error ? err.message : 'Unable to load pending applications.'
+                );
+            })
+            .finally(() => setLoading(false));
     }, [authenticatedFetch]);
 
     // Retrieve customers from the backend
-    const loadCustomers = useCallback(async () => {
-        setCustomerLoading(true);
-        setCustomerError('');
+    const loadCustomers = useCallback(() => {
+        return authenticatedFetch('/api/v1/customers', { method: 'GET' })
+            .then(async response => {
+                if (!response.ok) {
+                    throw new Error(`Unable to retrieve customers. HTTP ${response.status}`);
+                }
 
-        try {
-            const response = await authenticatedFetch('/api/v1/customers', {
-                method: 'GET',
-            });
-
-            if (!response.ok) {
-                throw new Error(`Unable to retrieve customers. HTTP ${response.status}`);
-            }
-
-            const customerData: Customer[] = await response.json();
-            setCustomers(customerData);
-        } catch (err) {
-            setCustomerError(
-                err instanceof Error ? err.message : 'Unable to load customers.'
-            );
-        } finally {
-            setCustomerLoading(false);
-        }
+                const customerData: Customer[] = await response.json();
+                setCustomers(customerData);
+            })
+            .catch(err => {
+                setCustomerError(
+                    err instanceof Error ? err.message : 'Unable to load customers.'
+                );
+            })
+            .finally(() => setCustomerLoading(false));
     }, [authenticatedFetch]);
 
     // Approve or deny applications
@@ -78,7 +67,8 @@ function EmployeeDashboardPage() {
             setMessage(
                 `Application for account #${accountId} has been ${ approve ? 'approved' : 'denied'}.`
             );
-            
+
+            setLoading(true);
             await loadApplications();
         } catch (err) {
             setError(
