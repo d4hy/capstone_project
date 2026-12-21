@@ -1,4 +1,3 @@
-import {useCallback} from "react";
 import {Button} from "@/components/ui/button.tsx";
 
 export type Account = {
@@ -6,19 +5,22 @@ export type Account = {
     userId: number;
     balance: number;
     status: string;
+    primaryAccountHolder: string | null;
 };
+
+export type AdminAccountAction = "deposit" | "withdraw" | "transfer" | "close";
+export type AdminAccountReview = (accountId: number, approve: boolean) => void;
 
 type AdminSingleAccountProps = {
     account: Account;
+    openAccountAction: (action: AdminAccountAction, accountId: number) => void;
+    reviewPendingAccount: AdminAccountReview;
+    processingAccountId: number | null;
 };
 
-function AdminSingleAccount({account}: AdminSingleAccountProps) {
-    // Once again this is hard coded but we will need to get it from the logged in user
+function AdminSingleAccount({account, openAccountAction, reviewPendingAccount, processingAccountId}: AdminSingleAccountProps) {
+    // We ended up not reusing this, so I'm just gonna keep this hard coded
     const userRole = "ADMIN";
-
-    const buttonPress = useCallback(() => {
-        console.log("button pressed");
-    }, []);
 
     function getButtons(userRole: string) {
         if(account.status == "APPROVED") {
@@ -26,9 +28,15 @@ function AdminSingleAccount({account}: AdminSingleAccountProps) {
                 // show transaction buttons
                 return (
                     <>
-                        <Button size="sm" className="w-auto ml-auto" onClick={buttonPress}>Deposit</Button>
-                        <Button size="sm" className="w-auto" onClick={buttonPress}>Withdraw</Button>
-                        <Button size="sm" className="w-auto" onClick={buttonPress}>Transfer</Button>
+                        <Button size="sm" className="w-auto ml-auto" onClick={() => openAccountAction("deposit", account.id)}>Deposit</Button>
+                        <Button size="sm" className="w-auto" onClick={() => openAccountAction("withdraw", account.id)}>Withdraw</Button>
+                        <Button size="sm" className="w-auto" onClick={() => openAccountAction("transfer", account.id)}>Transfer</Button>
+                        <span
+                            title={account.balance !== 0 ? "Accounts must have a $0.00 balance before it can be closed." : undefined}
+                            className="inline-flex"
+                        >
+                            <Button size="sm" variant={account.balance === 0 ? "destructive" : "secondary"} className={`w-auto ${account.balance !== 0 ? "pointer-events-none" : ""}`} onClick={() => openAccountAction("close", account.id)} disabled={account.balance !== 0}>Close</Button>
+                        </span>
                     </>
                 );
             }
@@ -38,8 +46,23 @@ function AdminSingleAccount({account}: AdminSingleAccountProps) {
                 // show approve or deny buttons
                 return (
                     <>
-                        <Button size="sm" className="w-auto ml-auto" onClick={buttonPress}>Approve</Button>
-                        <Button size="sm" className="w-auto bg-red-500" onClick={buttonPress}>Deny</Button>
+                        <Button
+                            size="sm"
+                            className="w-auto ml-auto"
+                            onClick={() => reviewPendingAccount(account.id, true)}
+                            disabled={processingAccountId !== null}
+                        >
+                            {processingAccountId === account.id ? "Processing..." : "Approve"}
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="destructive"
+                            className="w-auto"
+                            onClick={() => reviewPendingAccount(account.id, false)}
+                            disabled={processingAccountId !== null}
+                        >
+                            {processingAccountId === account.id ? "Processing..." : "Deny"}
+                        </Button>
                     </>
                 );
             }
@@ -50,14 +73,29 @@ function AdminSingleAccount({account}: AdminSingleAccountProps) {
     }
 
     return (
-        <li className="rounded-lg border bg-background p-4 snap-start">
-            <div className="flex items-center gap-4 m-2">
+        <li className="rounded-lg border bg-background p-4 snap-start w-7/8 min-w-fit">
+            <div className="flex items-center gap-4">
                 <p className="font-medium">Account #{account.id}</p>
                 {getButtons(userRole)}
             </div>
-            <p>Customer ID: {account.userId}</p>
-            <p>Balance: ${account.balance.toFixed(2)}</p>
-            <p>Status: {account.status}</p>
+            <section className={"m-2 border-y"}>
+                <div className="flex justify-between w-70">
+                    <p>Primary User:</p>
+                    <p>{account.primaryAccountHolder ?? "Unknown"}</p>
+                </div>
+                <div className="flex justify-between w-70">
+                    <p>User ID:</p>
+                    <p>{account.userId ?? "Unknown"}</p>
+                </div>
+                <div className="flex justify-between w-70">
+                    <p>Balance:</p>
+                    <p>${account.balance.toFixed(2)}</p>
+                </div>
+                <div className="flex justify-between w-70">
+                    <p>Status:</p>
+                    <p>{account.status}</p>
+                </div>
+            </section>
         </li>
     );
 }

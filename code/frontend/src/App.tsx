@@ -7,7 +7,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ThemePreviewPage } from '@/pages/ThemePreviewPage';
 import { AuthProvider } from '@/context/AuthProvider';
 import { dashboardPath, useAuth, type Role } from '@/context/auth';
-import { BrowserRouter, Link, Navigate, Outlet, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import Dashboard from './components/CustomerDashboard/Dashboard/Dashboard';
 import DepositForm from './components/CustomerDashboard/Deposit/DepositForm';
 import FransferFromAtoB from './components/CustomerDashboard/Transfer/FransferFromAtoB';
@@ -61,9 +61,6 @@ function AppRoutes() {
         <Route path={dashboardPath.ADMIN} element={
           <>
             <AdminDashboard />
-            <div className="px-6 pb-12">
-              <Link className="underline" to="/admin/employees/register">Register an employee</Link>
-            </div>
           </>
         } />
         <Route path="/admin/employees/register" element={<EmployeeRegistrationPage />} />

@@ -1,6 +1,6 @@
 -- Optional practice data: run AFTER schema.sql in the application's database/schema.
 -- These are fictional application logins, not PostgreSQL or master credentials.
--- Both use the demo password SampleBank2026!, stored below only as salted Argon2id hashes.
+-- Demo passwords are stored below only as salted Argon2id hashes.
 -- Existing PBKDF2 sample passwords require recreation or a reset before use.
 -- Re-running preserves existing sample logins, accounts, passwords, and balances.
 BEGIN;
@@ -15,10 +15,11 @@ BEGIN
     IF EXISTS (
         SELECT 1 FROM bank_users u
         JOIN (VALUES
-            ('sample.ava', 'Ava', 'Morgan', 'ava.sample@example.com'),
-            ('sample.noah', 'Noah', 'Reed', 'noah.sample@example.com')
-        ) AS expected(username, first_name, last_name, email) ON expected.username = u.username
-        WHERE u.role <> 'CUSTOMER' OR u.first_name <> expected.first_name
+            ('sample.ava', 'Ava', 'Morgan', 'ava.sample@example.com', 'CUSTOMER'),
+            ('sample.noah', 'Noah', 'Reed', 'noah.sample@example.com', 'CUSTOMER'),
+            ('demo.p1.employee', 'Demo', 'Employee', 'demo.p1.employee@example.com', 'EMPLOYEE')
+        ) AS expected(username, first_name, last_name, email, role) ON expected.username = u.username
+        WHERE u.role <> expected.role OR u.first_name <> expected.first_name
            OR u.last_name <> expected.last_name OR u.email <> expected.email
     ) THEN
         RAISE EXCEPTION 'Sample username collision: no sample data was changed.';
@@ -56,7 +57,14 @@ BEGIN
         SELECT id, sample_user_id FROM created_accounts;
     END IF;
 
-    RAISE NOTICE 'Sample customers ready: sample.ava and sample.noah. Existing sample balances preserved.';
+    IF NOT EXISTS (SELECT 1 FROM bank_users WHERE username = 'demo.p1.employee') THEN
+        INSERT INTO bank_users (username, password_hash, first_name, last_name, email, role)
+        VALUES ('demo.p1.employee',
+            '$argon2id$v=19$m=19456,t=2,p=1$aamAxoE2rP2F4UzsXOlBsQ$/oofGsrJX+ieuUeuZ7BxfxveR3p0T7NqGmwWp219HY0',
+            'Demo', 'Employee', 'demo.p1.employee@example.com', 'EMPLOYEE');
+    END IF;
+
+    RAISE NOTICE 'Sample customers and employee ready: sample.ava, sample.noah, and demo.p1.employee. Existing sample balances preserved.';
 END;
 $seed$;
 COMMIT;

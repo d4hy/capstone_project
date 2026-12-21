@@ -1,6 +1,8 @@
 import { RegistrationForm } from '@/components/RegistrationForm';
 
 import { useAuth } from '@/context/auth';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router';
 
 export function EmployeeRegistrationPage() {
   const { authenticatedFetch } = useAuth();
@@ -15,6 +17,11 @@ export function EmployeeRegistrationPage() {
             body: JSON.stringify(request),
           })}
           successMessage="The employee account was created."
+          successAction={(
+            <Button asChild size="lg">
+              <Link to="/adminDashboard">Return to Admin Dashboard</Link>
+            </Button>
+          )}
         />
       </section>
     </main>

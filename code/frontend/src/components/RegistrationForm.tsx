@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,9 +14,10 @@ export type CreateUserRequest = {
 type RegistrationFormProps = {
   submitRegistration: (request: CreateUserRequest) => Promise<Response>
   successMessage: string
+  successAction?: ReactNode
 };
 
-export function RegistrationForm({ submitRegistration, successMessage }: RegistrationFormProps) {
+export function RegistrationForm({ submitRegistration, successMessage, successAction }: RegistrationFormProps) {
   // Generate a stable ID prefix so each label points to the right input,
   // even if more than one registration form is on the page.
   const fieldId = useId();
@@ -79,7 +80,12 @@ export function RegistrationForm({ submitRegistration, successMessage }: Registr
   }
 
   if (isRegistered) {
-    return <p className="mt-4" role="status">{successMessage}</p>;
+    return (
+      <div className="mt-4 space-y-4">
+        <p role="status">{successMessage}</p>
+        {successAction}
+      </div>
+    );
   }
 
   return (

@@ -34,6 +34,6 @@ export async function reviewApplication(
     );
 
     if (!response.ok) {
-        throw new Error('Unable to review application. HTTP ${response.status}');
+        throw new Error(`Unable to review application. HTTP ${response.status}`);
     }
 }
