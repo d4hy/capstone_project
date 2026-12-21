@@ -68,9 +68,9 @@ Own sign-in, sign-out, role-based access, and the frontend deployment to S3.
 
 Own the admin dashboard and backend container deployment to EC2.
 
-- [ ] Build the admin dashboard for all-account searches and details. Integrate David's employee registration, Juan's transaction components, and Stephen's application-review controls. Refresh account data after changes.
-- [ ] Build the close-account flow with confirmation. Verify that only admins can close accounts, nonzero balances are rejected, and closed accounts retain history. Confirm which account-editing fields the assignment requires and implement any missing API support with the team.
-- [ ] Verify admin transactions across account owners and test employee/customer rejection. Run the relevant procedure and persistence tests and confirm closure works against the capstone schema with Juan.
+- [x] Build the admin dashboard for all-account searches and details. Integrate David's employee registration, Juan's transaction components, and Stephen's application-review controls. Refresh account data after changes.
+- [x] Build the close-account flow with confirmation. Verify that only admins can close accounts, nonzero balances are rejected, and closed accounts retain history. Confirm which account-editing fields the assignment requires and implement any missing API support with the team.
+- [x] Verify admin transactions across account owners and test employee/customer rejection. Run the relevant procedure and persistence tests and confirm closure works against the capstone schema with Juan.
 - [ ] Build the Docker image using the Maven artifact `project_1`. Configure runtime binding and private database settings and verify startup, JPA schema validation, and logs.
 - [ ] Deploy the container to EC2, verify RDS connectivity and restart behavior, and coordinate browser API reachability with Cong. Give Stephen tested build, deploy, and recovery commands.
 - [ ] Verify the deployed admin workflow and review Juan's shared transaction components in both customer and admin screens.
