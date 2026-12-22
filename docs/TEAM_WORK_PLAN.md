@@ -32,14 +32,14 @@ Own frontend setup, registration, and the shared Tailwind styling. Lead the brow
 
 Own the customer dashboard, account applications, and money movement. Prepare and verify the capstone database with Lukas.
 
-- [ ] Build the customer dashboard for owned accounts, owners, balances, and PENDING, APPROVED, DENIED, and CLOSED statuses. Use the owner lookup endpoint for joint owners.
+- [x] Build the customer dashboard for owned accounts, owners, balances, and PENDING, APPROVED, DENIED, and CLOSED statuses. Use the owner lookup endpoint for joint owners.
   - Operations WITHDRAW and DEPOSIT, require the current logged in user information as well as their account information.
 
 
-- [ ] Build personal and joint account application forms and verify that both owners can see the joint account in the capstone database.
-- [ ] Build reusable deposit, withdrawal, and transfer components. Connect them to the existing API and agree with Lukas on how the admin dashboard passes account choices and refreshes balances. Use the documented query parameters and handle transfers with an empty response body.
-- [ ] Validate amount and precision, prevent duplicate submissions, and show pending and error states. Refresh balances after success or before retrying an operation whose outcome is uncertain.
-- [ ] Verify ownership, invalid amounts, overdrafts, blocked operations on non-approved accounts, and failed-transfer rollback. Preserve transaction boundaries and row-lock order if banking code changes. Run the relevant PostgreSQL tests.
+- [x] Build personal and joint account application forms and verify that both owners can see the joint account in the capstone database.
+- [x] Build reusable deposit, withdrawal, and transfer components. Connect them to the existing API and agree with Lukas on how the admin dashboard passes account choices and refreshes balances. Use the documented query parameters and handle transfers with an empty response body.
+- [x] Validate amount and precision, prevent duplicate submissions, and show pending and error states. Refresh balances after success or before retrying an operation whose outcome is uncertain.
+- [x] Verify ownership, invalid amounts, overdrafts, blocked operations on non-approved accounts, and failed-transfer rollback. Preserve transaction boundaries and row-lock order if banking code changes. Run the relevant PostgreSQL tests.
 - [ ] Prepare the isolated capstone PostgreSQL schema and customer/joint-account demo fixtures. Coordinate migrations, stored procedure installation, and RDS verification with Lukas. Review Stephen's application decisions from the customer dashboard.
 
 ## Stephen
