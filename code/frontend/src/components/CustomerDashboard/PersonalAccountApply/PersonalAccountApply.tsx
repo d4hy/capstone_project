@@ -1,8 +1,18 @@
 
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  CircleAlert,
+  ShieldCheck,
+  UserRound,
+  Wallet,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
+
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth";
-import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router";
 
 type Account = {
   id: number;
@@ -23,224 +33,472 @@ function PersonalAccountApply() {
   const { authenticatedFetch } = useAuth();
 
   const [user, setUser] = useState<User | null>(null);
+  const [userLoading, setUserLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
   const [error, setError] = useState("");
 
-  // Fetch authenticated user information
+  const submittingRef = useRef(false);
+
+  // Retrieve authenticated user information.
   useEffect(() => {
+    let cancelled = false;
+
     async function getUser() {
       try {
-        const response = await authenticatedFetch(
-          "/api/v1/me",
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
+        const response = await authenticatedFetch("/api/v1/me", {
+          method: "GET",
+        });
 
         if (!response.ok) {
-          throw new Error("Unable to retrieve user information.");
+          throw new Error("Unable to retrieve your user information.");
         }
 
         const data: User = await response.json();
 
-        setUser(data);
-
+        if (!cancelled) {
+          setUser(data);
+        }
       } catch (error) {
-        console.error("Request Failed:", error);
-
-        setError(
-          error instanceof Error
-            ? error.message
-            : "Unable to connect to the server."
-        );
+        if (!cancelled) {
+          setError(
+            error instanceof Error
+              ? error.message
+              : "Unable to connect to the server."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setUserLoading(false);
+        }
       }
     }
 
     getUser();
+
+    return () => {
+      cancelled = true;
+    };
   }, [authenticatedFetch]);
 
-  // Apply for individual account
-  async function apply(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  // Submit personal account application.
+  async function apply() {
+    if (submittingRef.current) return;
 
-    if (loading) return;
+    if (!user) {
+      setError("Unable to retrieve your user information.");
+      return;
+    }
 
-    setLoading(true);
+    submittingRef.current = true;
+    setSubmitting(true);
     setError("");
 
     try {
-      const response = await authenticatedFetch(
-        "/api/v1/accounts",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await authenticatedFetch("/api/v1/accounts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
 
-      if (response.ok) {
-        const data: Account = await response.json();
+      const data = await response.json().catch(() => null);
 
-        setAccount(data);
-        setSuccess(true);
-      } else {
-        const errorData = await response.json();
-
-        setError(
-          errorData.detail ||
-          errorData.title ||
+      if (!response.ok) {
+        throw new Error(
+          data?.detail ||
+          data?.title ||
           "Account application failed."
         );
       }
 
+      setAccount(data as Account);
+      setSuccess(true);
+
     } catch (error) {
-      console.error("Request Failed:", error);
+      console.error("Account application failed:", error);
 
       setError(
         error instanceof Error
           ? error.message
-          : "Unable to connect to the server."
+          : "Unable to connect to the server. Please try again."
       );
     } finally {
-      setLoading(false);
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   }
 
-  return (
-    <main className="mx-auto max-w-lg px-6 py-12">
-      <section className="rounded-xl border bg-card p-6 text-card-foreground">
+  // Loading applicant information.
+  if (userLoading) {
+    return (
+      <main className="min-h-[70vh] bg-background px-5 py-16">
+        <div className="mx-auto max-w-lg">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
+            <div
+              className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-muted border-t-primary"
+              role="status"
+              aria-label="Loading"
+            />
 
-        {success && account ? (
-
-          <div className="py-8 text-center">
-
-            <h2 className="text-2xl font-semibold text-green-600">
-              Account Application Successful!
-            </h2>
-
-            <p className="mt-6 text-sm text-muted-foreground">
-              Account ID: {account.id}
+            <p className="font-medium">
+              Loading your information...
             </p>
 
             <p className="mt-2 text-sm text-muted-foreground">
-              User ID: {account.userId}
+              Please wait while we retrieve your account details.
             </p>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
-            <p className="mt-4 text-lg font-semibold">
-              Balance: $
-              {Number(account.balance).toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+  // Successful application.
+  if (success && account) {
+    return (
+      <main className="min-h-[70vh] bg-background px-5 py-16">
+        <section className="mx-auto max-w-lg rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm sm:p-8">
+
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            <CheckCircle2 className="h-9 w-9" />
+          </div>
+
+          <div className="text-center">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Application successful!
+            </h1>
+
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              Your personal account application has been submitted successfully.
             </p>
+          </div>
 
-            <p className="mt-3 mb-3 text-sm font-medium">
-              Account Status: {account.status}
+          <div className="mt-8 rounded-xl border border-border bg-background p-5">
+
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                <Wallet className="h-5 w-5" />
+              </div>
+
+              <div>
+                <h2 className="font-semibold">
+                  Account information
+                </h2>
+
+                <p className="text-xs text-muted-foreground">
+                  Your personal account
+                </p>
+              </div>
+            </div>
+
+            <dl className="mt-5 space-y-4">
+
+              <div className="flex justify-between gap-4">
+                <dt className="text-sm text-muted-foreground">
+                  Account ID
+                </dt>
+
+                <dd className="text-sm font-medium">
+                  {account.id}
+                </dd>
+              </div>
+
+              <div className="flex justify-between gap-4">
+                <dt className="text-sm text-muted-foreground">
+                  Balance
+                </dt>
+
+                <dd className="text-sm font-semibold tabular-nums">
+                  {Number(account.balance).toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "USD",
+                  })}
+                </dd>
+              </div>
+
+              <div className="flex justify-between gap-4">
+                <dt className="text-sm text-muted-foreground">
+                  Status
+                </dt>
+
+                <dd className="text-sm font-medium text-accent-foreground">
+                  {account.status}
+                </dd>
+              </div>
+
+            </dl>
+          </div>
+
+          <div className="mt-6 flex items-start gap-3 rounded-xl bg-muted p-4">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Keep your account information secure. You can manage your
+              banking activities from your dashboard.
             </p>
+          </div>
 
-            <Button
-              type="button"
-              size="lg"
-              className="w-full"
-              asChild
-            >
-              <Link to="/">
-                Home
-              </Link>
-            </Button>
+          <Button asChild className="mt-6 h-11 w-full" size="lg">
+            <Link to="/">
+              Return to home
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+
+        </section>
+      </main>
+    );
+  }
+
+  // Application form.
+  return (
+    <main className="min-h-screen bg-background px-5 py-12 text-foreground sm:px-8 sm:py-16">
+
+      <div className="mx-auto max-w-2xl">
+
+        <Link
+          to="/"
+          className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to home
+        </Link>
+
+        <section className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm">
+
+          {/* Header */}
+          <div className="border-b border-border px-6 py-7 sm:px-8">
+
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+              <Wallet className="h-6 w-6" />
+            </div>
+
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Open your personal account
+            </h1>
+
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
+              You're one step closer to managing your money.
+              Review your personal information before submitting
+              your account application.
+            </p>
 
           </div>
 
-        ) : (
+          <div className="space-y-8 p-6 sm:p-8">
 
-          <>
-            <h2 className="text-2xl font-semibold">
-              Review Your Information
-            </h2>
+            {/* Applicant information */}
+            <section aria-labelledby="applicant-heading">
 
-            <h3 className="mt-6 text-lg font-semibold">
-              Your Information
-            </h3>
+              <div className="mb-5 flex items-center gap-3">
 
-            {!user ? (
-              <p className="mt-4 text-sm text-muted-foreground">
-                Loading your information...
-              </p>
-            ) : (
-              <dl className="mt-4 space-y-4">
-
-                <div>
-                  <dt className="text-sm font-medium text-muted-foreground">
-                    Username
-                  </dt>
-                  <dd className="mt-1 font-medium">
-                    {user.username}
-                  </dd>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                  <UserRound className="h-5 w-5" />
                 </div>
 
                 <div>
-                  <dt className="text-sm font-medium text-muted-foreground">
-                    First Name
-                  </dt>
-                  <dd className="mt-1">
-                    {user.firstName}
-                  </dd>
+                  <h2
+                    id="applicant-heading"
+                    className="font-semibold"
+                  >
+                    Your information
+                  </h2>
+
+                  <p className="text-xs text-muted-foreground">
+                    Review your authenticated account details
+                  </p>
                 </div>
 
-                <div>
-                  <dt className="text-sm font-medium text-muted-foreground">
-                    Last Name
-                  </dt>
-                  <dd className="mt-1">
-                    {user.lastName}
-                  </dd>
+              </div>
+
+              {user && (
+                <dl className="grid gap-5 rounded-xl border border-border bg-background p-4 sm:grid-cols-2 sm:p-5">
+
+                  <div>
+                    <dt className="text-xs font-medium text-muted-foreground">
+                      Username
+                    </dt>
+
+                    <dd className="mt-1.5 text-sm font-medium">
+                      {user.username}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt className="text-xs font-medium text-muted-foreground">
+                      Full name
+                    </dt>
+
+                    <dd className="mt-1.5 text-sm font-medium">
+                      {user.firstName} {user.lastName}
+                    </dd>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs font-medium text-muted-foreground">
+                      Email address
+                    </dt>
+
+                    <dd className="mt-1.5 text-sm font-medium">
+                      {user.email}
+                    </dd>
+                  </div>
+
+                </dl>
+              )}
+
+            </section>
+
+            {/* Application information */}
+            <section aria-labelledby="application-heading">
+
+              <div className="mb-5">
+                <h2
+                  id="application-heading"
+                  className="font-semibold"
+                >
+                  Account application
+                </h2>
+
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Please make sure your information is correct
+                  before continuing.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+
+                {/* What happens next */}
+                <div className="rounded-xl border border-border bg-background p-4">
+
+                  <h3 className="text-sm font-semibold">
+                    What happens next?
+                  </h3>
+
+                  <ol className="mt-4 space-y-4">
+
+                    <li className="flex items-start gap-3">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
+                        1
+                      </span>
+
+                      <div>
+                        <p className="text-sm font-medium">
+                          Submit your application
+                        </p>
+
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Confirm and submit your personal account request.
+                        </p>
+                      </div>
+                    </li>
+
+                    <li className="flex items-start gap-3">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
+                        2
+                      </span>
+
+                      <div>
+                        <p className="text-sm font-medium">
+                          Account processing
+                        </p>
+
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Your application will be processed by the bank.
+                        </p>
+                      </div>
+                    </li>
+
+                    <li className="flex items-start gap-3">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
+                        3
+                      </span>
+
+                      <div>
+                        <p className="text-sm font-medium">
+                          Manage your account
+                        </p>
+
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Access your account through your dashboard.
+                        </p>
+                      </div>
+                    </li>
+
+                  </ol>
+
                 </div>
 
-                <div>
-                  <dt className="text-sm font-medium text-muted-foreground">
-                    Email
-                  </dt>
-                  <dd className="mt-1">
-                    {user.email}
-                  </dd>
+                {/* Security information */}
+                <div className="flex gap-3 rounded-xl border border-border bg-muted/50 p-4">
+
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+
+                  <div>
+                    <p className="text-sm font-medium">
+                      Secure application
+                    </p>
+
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      Your application is submitted through your
+                      authenticated banking session.
+                    </p>
+                  </div>
+
                 </div>
 
-              </dl>
-            )}
+              </div>
 
+            </section>
+
+            {/* Error message */}
             {error && (
-              <p
-                className="mt-4 text-sm text-destructive"
+              <div
                 role="alert"
+                className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
               >
-                {error}
-              </p>
+                <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                <p>{error}</p>
+              </div>
             )}
 
+            {/* Submit application */}
             <form
-              className="mt-6 space-y-4"
-              onSubmit={apply}
+              onSubmit={(event) => {
+                event.preventDefault();
+                apply();
+              }}
             >
+
               <Button
                 type="submit"
                 size="lg"
-                className="w-full"
-                disabled={loading || !user}
+                className="h-12 w-full rounded-xl"
+                disabled={submitting || !user}
               >
-                {loading ? "Processing..." : "Apply Now"}
+                {submitting ? (
+                  <>
+                    <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    Processing application...
+                  </>
+                ) : (
+                  <>
+                    Apply for personal account
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </>
+                )}
               </Button>
-            </form>
-          </>
-        )}
 
-      </section>
+            </form>
+
+          </div>
+
+        </section>
+      </div>
+
     </main>
   );
 }

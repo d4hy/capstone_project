@@ -1,12 +1,22 @@
 
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  CircleAlert,
+  ShieldCheck,
+  UserRound,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/auth";
-import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router";
 
-// Expected response after successfully creating a joint account
 type Account = {
   id: number;
   userId: number;
@@ -23,82 +33,91 @@ type User = {
 };
 
 function JointAccountApply() {
-  // Get authenticatedFetch
   const { authenticatedFetch } = useAuth();
 
   const [user, setUser] = useState<User | null>(null);
+  const [userLoading, setUserLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
+
   const [jointOwnerUsername, setJointOwnerUsername] = useState("");
   const [error, setError] = useState("");
 
-  // Fetch authenticated user's information
+  const submittingRef = useRef(false);
+
+  // Retrieve authenticated user information.
   useEffect(() => {
+    let cancelled = false;
+
     async function getUser() {
       try {
-        const response = await authenticatedFetch(
-          "/api/v1/me",
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
+        const response = await authenticatedFetch("/api/v1/me", {
+          method: "GET",
+        });
 
         if (!response.ok) {
-          throw new Error("Unable to retrieve user information.");
+          throw new Error("Unable to retrieve your user information.");
         }
 
         const data: User = await response.json();
 
-        setUser(data);
-
+        if (!cancelled) {
+          setUser(data);
+        }
       } catch (error) {
-        console.error("Request Failed:", error);
-
-        setError(
-          error instanceof Error
-            ? error.message
-            : "Unable to connect to the server."
-        );
+        if (!cancelled) {
+          setError(
+            error instanceof Error
+              ? error.message
+              : "Unable to connect to the server."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setUserLoading(false);
+        }
       }
     }
 
     getUser();
+
+    return () => {
+      cancelled = true;
+    };
   }, [authenticatedFetch]);
 
+  // Submit joint account application.
   async function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (loading) return;
+    if (submittingRef.current) return;
 
     if (!user) {
       setError("Unable to retrieve your user information.");
       return;
     }
 
-    if (!jointOwnerUsername.trim()) {
+    const username = jointOwnerUsername.trim();
+
+    if (!username) {
       setError("Please enter your joint partner's username.");
       return;
     }
 
-    if (jointOwnerUsername.trim() === user.username) {
+    if (username.toLowerCase() === user.username.toLowerCase()) {
       setError("You cannot create a joint account with yourself.");
       return;
     }
 
-    setLoading(true);
+    submittingRef.current = true;
+    setSubmitting(true);
     setError("");
 
     try {
-      // Send authenticated joint account application request
       const response = await authenticatedFetch(
-        `/api/v1/accounts/jointapply?jointOwnerUsername=${encodeURIComponent(
-          jointOwnerUsername.trim()
-        )}`,
+        `/api/v1/accounts/jointapply?jointOwnerUsername=${encodeURIComponent(username)}`,
         {
           method: "POST",
           headers: {
@@ -107,23 +126,21 @@ function JointAccountApply() {
         }
       );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
-      if (response.ok) {
-        const accountData: Account = data;
-
-        setAccount(accountData);
-        setSuccess(true);
-      } else {
-        setError(
-          data.detail ||
-          data.title ||
+      if (!response.ok) {
+        throw new Error(
+          data?.detail ||
+          data?.title ||
           "Joint account application failed."
         );
       }
 
+      setAccount(data as Account);
+      setSuccess(true);
+
     } catch (error) {
-      console.error("Request Failed:", error);
+      console.error("Joint account application failed:", error);
 
       setError(
         error instanceof Error
@@ -131,194 +148,332 @@ function JointAccountApply() {
           : "Unable to connect to the server. Please try again."
       );
     } finally {
-      setLoading(false);
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   }
 
-  return (
-    <main className="mx-auto max-w-lg px-6 py-12">
-      <section className="rounded-xl border border-border bg-card p-6 text-card-foreground">
-
-        {success && account ? (
-
-          // Successfully created joint account
-          <div className="py-8 text-center">
-
-            <h2 className="text-2xl font-semibold text-green-600">
-              Joint Account Application Successful!
-            </h2>
-
-            <p className="mt-3 text-sm text-muted-foreground">
-              Your joint account application has been submitted.
-            </p>
-
-            <p className="mt-6 text-sm text-muted-foreground">
-              Account ID: {account.id}
-            </p>
-
+  // Loading applicant information.
+  if (userLoading) {
+    return (
+      <main className="min-h-[70vh] bg-background px-5 py-16">
+        <div className="mx-auto max-w-lg">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
+            <div
+              className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-muted border-t-primary"
+              role="status"
+              aria-label="Loading"
+            />
+            <p className="font-medium">Loading your information...</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              User ID: {account.userId}
+              Please wait while we retrieve your account details.
             </p>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
-            <p className="mt-4 text-lg font-semibold">
-              Balance: $
-              {Number(account.balance).toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+  // Successful application.
+  if (success && account) {
+    return (
+      <main className="min-h-[70vh] bg-background px-5 py-16">
+        <section className="mx-auto max-w-lg rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm sm:p-8">
+
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            <CheckCircle2 className="h-9 w-9" />
+          </div>
+
+          <div className="text-center">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Application successful!
+            </h1>
+
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              Your joint account application has been submitted successfully.
             </p>
+          </div>
 
-            <p className="mt-3 mb-6 text-sm font-medium">
-              Account Status:{" "}
-              <span className="text-amber-600">
-                {account.status}
-              </span>
+          <div className="mt-8 rounded-xl border border-border bg-background p-5">
+
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                <Wallet className="h-5 w-5" />
+              </div>
+
+              <div>
+                <h2 className="font-semibold">
+                  Account information
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Your new joint account
+                </p>
+              </div>
+            </div>
+
+            <dl className="mt-5 space-y-4">
+
+              <div className="flex justify-between gap-4">
+                <dt className="text-sm text-muted-foreground">
+                  Account ID
+                </dt>
+                <dd className="text-sm font-medium">
+                  {account.id}
+                </dd>
+              </div>
+
+              <div className="flex justify-between gap-4">
+                <dt className="text-sm text-muted-foreground">
+                  Balance
+                </dt>
+                <dd className="text-sm font-semibold tabular-nums">
+                  {Number(account.balance).toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "USD",
+                  })}
+                </dd>
+              </div>
+
+              <div className="flex justify-between gap-4">
+                <dt className="text-sm text-muted-foreground">
+                  Status
+                </dt>
+                <dd className="text-sm font-medium text-accent-foreground">
+                  {account.status}
+                </dd>
+              </div>
+
+            </dl>
+          </div>
+
+          <div className="mt-6 flex items-start gap-3 rounded-xl bg-muted p-4">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Keep your account information secure. You can manage your
+              banking activities from your dashboard.
             </p>
+          </div>
 
-            <Button
-              asChild
-              size="lg"
-              className="w-full"
-            >
-              <Link to="/">
-                Home
-              </Link>
-            </Button>
+          <Button asChild className="mt-6 h-11 w-full" size="lg">
+            <Link to="/">
+              Return to home
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+
+        </section>
+      </main>
+    );
+  }
+
+  // Application form.
+  return (
+    <main className="min-h-screen bg-background px-5 py-12 text-foreground sm:px-8 sm:py-16">
+
+      <div className="mx-auto max-w-2xl">
+
+        <Link
+          to="/"
+          className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to home
+        </Link>
+
+        <section className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm">
+
+          {/* Header */}
+          <div className="border-b border-border px-6 py-7 sm:px-8">
+
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+              <Users className="h-6 w-6" />
+            </div>
+
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Apply for a joint account
+            </h1>
+
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
+              Open a shared bank account with another registered customer
+              and manage your finances together.
+            </p>
 
           </div>
 
-        ) : (
+          <div className="space-y-8 p-6 sm:p-8">
 
-          // Joint account application form
-          <>
-            <h2 className="text-2xl font-semibold">
-              Apply for a Joint Account
-            </h2>
+            {/* Applicant information */}
+            <section aria-labelledby="applicant-heading">
 
-            <p className="mt-2 text-sm text-muted-foreground">
-              Open a joint bank account with another registered customer.
-            </p>
-
-            {/* Authenticated user's information */}
-            <h3 className="mt-6 text-lg font-semibold">
-              Your Information
-            </h3>
-
-            {!user ? (
-              <p className="mt-4 text-sm text-muted-foreground">
-                Loading your information...
-              </p>
-            ) : (
-              <dl className="mt-4 space-y-4">
-
-                <div>
-                  <dt className="text-sm font-medium text-muted-foreground">
-                    Username
-                  </dt>
-                  <dd className="mt-1 font-medium">
-                    {user.username}
-                  </dd>
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                  <UserRound className="h-5 w-5" />
                 </div>
 
                 <div>
-                  <dt className="text-sm font-medium text-muted-foreground">
-                    First Name
-                  </dt>
-                  <dd className="mt-1">
-                    {user.firstName}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt className="text-sm font-medium text-muted-foreground">
-                    Last Name
-                  </dt>
-                  <dd className="mt-1">
-                    {user.lastName}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt className="text-sm font-medium text-muted-foreground">
-                    Email
-                  </dt>
-                  <dd className="mt-1">
-                    {user.email}
-                  </dd>
-                </div>
-
-              </dl>
-            )}
-
-            {/* Joint account application form */}
-            <h3 className="mt-6 text-lg font-semibold">
-              Joint Account Information
-            </h3>
-
-            <form
-              className="mt-6 space-y-4"
-              onSubmit={apply}
-              aria-busy={loading}
-            >
-
-              <fieldset className="space-y-4" disabled={loading || !user}>
-
-                {/* Joint partner username */}
-                <div>
-                  <Label
-                    htmlFor="jointOwnerUsername"
-                    className="mb-2 block"
+                  <h2
+                    id="applicant-heading"
+                    className="font-semibold"
                   >
-                    Joint Partner's Username
+                    Your information
+                  </h2>
+
+                </div>
+              </div>
+
+              {user && (
+                <dl className="grid gap-5 rounded-xl border border-border bg-background p-4 sm:grid-cols-2 sm:p-5">
+
+                  <div>
+                    <dt className="text-xs font-medium text-muted-foreground">
+                      Username
+                    </dt>
+                    <dd className="mt-1.5 text-sm font-medium">
+                      {user.username}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt className="text-xs font-medium text-muted-foreground">
+                      Full name
+                    </dt>
+                    <dd className="mt-1.5 text-sm font-medium">
+                      {user.firstName} {user.lastName}
+                    </dd>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs font-medium text-muted-foreground">
+                      Email address
+                    </dt>
+                    <dd className="mt-1.5 text-sm font-medium">
+                      {user.email}
+                    </dd>
+                  </div>
+
+                </dl>
+              )}
+
+            </section>
+
+            {/* Joint account information */}
+            <section aria-labelledby="joint-heading">
+
+              <div className="mb-5">
+                <h2
+                  id="joint-heading"
+                  className="font-semibold"
+                >
+                  Joint account information
+                </h2>
+
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Enter the details of the person you want to share
+                  this account with.
+                </p>
+              </div>
+
+              <form
+                onSubmit={apply}
+                className="space-y-5"
+                aria-busy={submitting}
+                noValidate
+              >
+
+                <fieldset disabled={submitting || !user} className="space-y-2">
+
+                  <Label htmlFor="jointOwnerUsername">
+                    Joint partner's username
                   </Label>
 
                   <Input
                     id="jointOwnerUsername"
                     name="jointOwnerUsername"
                     type="text"
-                    value={jointOwnerUsername}
-                    onChange={(e) =>
-                      setJointOwnerUsername(e.target.value)
-                    }
                     placeholder="Enter partner's username"
                     autoComplete="off"
+                    value={jointOwnerUsername}
+                    onChange={(event) => {
+                      setJointOwnerUsername(event.target.value);
+                      setError("");
+                    }}
                     required
+                    aria-invalid={!!error}
+                    aria-describedby="username-help"
                   />
 
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Enter the username of the person you want to share
-                    this account with.
+                  <p
+                    id="username-help"
+                    className="text-xs leading-relaxed text-muted-foreground"
+                  >
+                    Your joint partner must already have a registered
+                    account with the bank.
                   </p>
+
+                </fieldset>
+
+                {/* Security information */}
+                <div className="flex gap-3 rounded-xl border border-border bg-muted/50 p-4">
+
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+
+                  <div>
+                    <p className="text-sm font-medium">
+                      Secure application
+                    </p>
+
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      Make sure you enter the correct username before
+                      submitting your application.
+                    </p>
+                  </div>
+
                 </div>
 
-              </fieldset>
+                {/* Error message */}
+                {error && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                  >
+                    <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                    <p>{error}</p>
+                  </div>
+                )}
 
-              {/* Error message */}
-              {error && (
-                <p
-                  role="alert"
-                  className="text-sm text-destructive"
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="h-12 w-full rounded-xl"
+                  disabled={
+                    submitting ||
+                    !user ||
+                    !jointOwnerUsername.trim()
+                  }
                 >
-                  {error}
-                </p>
-              )}
+                  {submitting ? (
+                    <>
+                      <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      Processing application...
+                    </>
+                  ) : (
+                    <>
+                      Apply for joint account
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </>
+                  )}
+                </Button>
 
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                disabled={loading || !user || !jointOwnerUsername.trim()}
-              >
-                {loading
-                  ? "Processing..."
-                  : "Apply for Joint Account"}
-              </Button>
+              </form>
 
-            </form>
-          </>
-        )}
+            </section>
 
-      </section>
+          </div>
+
+        </section>
+
+      </div>
+
     </main>
   );
 }

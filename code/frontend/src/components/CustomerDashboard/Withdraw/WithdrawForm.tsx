@@ -1,13 +1,14 @@
-
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-
-
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/auth";
-import { CheckCircle } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle,
+  Wallet,
+} from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import "../Dashboard/Dashboard";
 
 /**
  * ## Withdraw Component
@@ -28,11 +29,8 @@ import "../Dashboard/Dashboard";
  */
 
 function WithdrawForm() {
-  // Get authenticatedFetch from authentication context
   const { authenticatedFetch } = useAuth();
 
-
-  const amountRef = useRef<HTMLInputElement>(null);
   const accountIdRef = useRef<HTMLInputElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -44,7 +42,6 @@ function WithdrawForm() {
   const [balance, setBalance] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Focus Account ID when component loads
   useEffect(() => {
     accountIdRef.current?.focus();
 
@@ -55,7 +52,6 @@ function WithdrawForm() {
     };
   }, []);
 
-  // Validate withdrawal amount while typing
   function handleAmountChange(value: string) {
     setAmount(value);
     const numericAmount = Number(value);
@@ -80,7 +76,6 @@ function WithdrawForm() {
     const numericAmount = Number(amount);
     const numericAccountId = Number(accountId);
 
-    // Validate Account ID
     if (
       !accountId ||
       !Number.isInteger(numericAccountId) ||
@@ -90,7 +85,6 @@ function WithdrawForm() {
       return;
     }
 
-    // Validate withdrawal amount
     if (
       !amount ||
       !Number.isFinite(numericAmount) ||
@@ -105,7 +99,6 @@ function WithdrawForm() {
     setError("");
 
     try {
-      // Send authenticated withdrawal request
       const response = await authenticatedFetch(
         `/api/v1/accounts/${numericAccountId}/withdraw?amount=${numericAmount}`,
         {
@@ -115,24 +108,20 @@ function WithdrawForm() {
 
       const data = await response.json();
 
-      // Handle unsuccessful response
       if (!response.ok) {
         console.error("Withdraw failed:", data);
         setError(data.detail || data.title || "Withdrawal failed.");
         return;
       }
 
-      // Store updated account information
       setAccountNumber(data.id);
       setBalance(data.balance);
 
-      // Display success message
       setSuccess(true);
       setAmount("");
       setAccountId("");
       setError("");
 
-      // Return to form after 6.7 seconds
       timeoutRef.current = setTimeout(() => {
         setSuccess(false);
         accountIdRef.current?.focus();
@@ -151,121 +140,268 @@ function WithdrawForm() {
   }
 
   return (
-    <main className="mx-auto max-w-lg px-6 py-12">
-      <section className="rounded-xl border border-border bg-card p-6 text-card-foreground">
+    <main className="min-h-screen">
+      <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
 
-        {success ? (
-          // Withdrawal success message
-          <div className="py-8 text-center">
-            <CheckCircle className="mx-auto mb-3 h-12 w-12 text-green-600" />
+        {/* Page heading */}
+        <div className="mb-10">
+          <p className="mb-3 text-sm font-medium text-accent-foreground">
+            CAPSTONE BANK
+          </p>
 
-            <h2 className="text-2xl font-semibold text-green-600">
-              Withdrawal Successful!
-            </h2>
+          <h1 className="text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-semibold tracking-[-0.055em]">
+            Make a withdrawal.
+          </h1>
 
-            <p className="mt-3 text-sm text-muted-foreground">
-              Account #{accountNumber} withdrawal completed successfully.
-            </p>
+          <p className="mt-4 max-w-lg text-lg leading-relaxed text-muted-foreground">
+            Withdraw money from your bank account quickly and securely.
+          </p>
+        </div>
 
-            <p className="mt-2 text-lg font-semibold">
-              New Balance: $
-              {balance?.toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </p>
-          </div>
-        ) : (
-          // Withdrawal form
-          <>
-            <h2 className="text-2xl font-semibold">
-              Make a Withdrawal
-            </h2>
+        <div className="grid items-start gap-8 lg:grid-cols-[1fr_0.8fr] lg:gap-12">
 
-            <form
-              className="mt-6 space-y-4"
-              onSubmit={handleWithdraw}
-              aria-busy={loading}
-            >
-              <fieldset className="space-y-4" disabled={loading}>
+          {/* Withdrawal form */}
+          <section className="rounded-2xl border border-border bg-card p-6 text-card-foreground sm:p-8">
 
-                {/* Account ID */}
-                <div>
-                  <Label htmlFor="accountId" className="mb-2 block">
-                    Account ID
-                  </Label>
-
-                  <Input
-                    ref={accountIdRef}
-                    id="accountId"
-                    name="accountId"
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={accountId}
-                    onChange={(e) => setAccountId(e.target.value)}
-                    required
-                    placeholder="Enter account ID"
-                  />
+            {success ? (
+              /* Success state */
+              <div
+                className="py-10 text-center"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-accent text-accent-foreground">
+                  <CheckCircle className="h-9 w-9" />
                 </div>
 
-                {/* Withdrawal Amount */}
-                <div>
-                  <Label htmlFor="amount" className="mb-2 block">
-                    Withdrawal Amount
-                  </Label>
+                <h2 className="text-2xl font-semibold tracking-tight">
+                  Withdrawal successful!
+                </h2>
 
-                  <Input
-                    ref={amountRef}
-                    id="amount"
-                    name="amount"
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    value={amount}
-                    onChange={(e) => handleAmountChange(e.target.value)}
-                    required
-                    placeholder="Enter withdrawal amount"
-                    aria-invalid={!!error}
-                    aria-describedby={error ? "amount-error" : undefined}
-                  />
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  Your withdrawal from account #{accountNumber} has been
+                  completed successfully.
+                </p>
+
+                <div className="mt-8 rounded-2xl border border-border bg-background p-6">
+                  <p className="text-sm text-muted-foreground">
+                    Updated account balance
+                  </p>
+
+                  <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+                    $
+                    {balance?.toLocaleString("en-US", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </p>
                 </div>
 
-              </fieldset>
+                <p className="mt-5 text-sm text-muted-foreground">
+                  You can make another withdrawal whenever you're ready.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="mb-7 flex items-center gap-3">
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-accent text-accent-foreground">
+                    <ArrowUpRight className="h-5 w-5" />
+                  </div>
 
-              {/* Withdrawal amount preview */}
-              <p className="text-sm font-medium">
-                Withdrawal amount: $
-                {!error && amount
-                  ? Number(amount).toFixed(2)
-                  : "0.00"}
+                  <div>
+                    <h2 className="text-xl font-semibold tracking-tight">
+                      Withdrawal details
+                    </h2>
+
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Enter your account and withdrawal amount.
+                    </p>
+                  </div>
+                </div>
+
+                <form
+                  className="space-y-5"
+                  onSubmit={handleWithdraw}
+                  aria-busy={loading}
+                >
+                  <fieldset
+                    className="space-y-5"
+                    disabled={loading}
+                  >
+                    {/* Account ID */}
+                    <div>
+                      <Label
+                        htmlFor="accountId"
+                        className="mb-2 block"
+                      >
+                        Account ID
+                      </Label>
+
+                      <Input
+                        ref={accountIdRef}
+                        id="accountId"
+                        name="accountId"
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={accountId}
+                        onChange={(e) => setAccountId(e.target.value)}
+                        required
+                        placeholder="Enter your account ID"
+                        className="h-12 rounded-xl"
+                      />
+                    </div>
+
+                    {/* Withdrawal amount */}
+                    <div>
+                      <Label
+                        htmlFor="amount"
+                        className="mb-2 block"
+                      >
+                        Withdrawal amount ($)
+                      </Label>
+
+                      <Input
+                        id="amount"
+                        name="amount"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        value={amount}
+                        onChange={(e) => handleAmountChange(e.target.value)}
+                        required
+                        placeholder="0.00"
+                        aria-invalid={!!error}
+                        aria-describedby={error ? "withdraw-error" : undefined}
+                        className="h-12 rounded-xl"
+                      />
+
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Enter an amount with up to two decimal places.
+                      </p>
+                    </div>
+                  </fieldset>
+
+                  {/* Withdrawal preview */}
+                  <div className="rounded-2xl border border-border bg-background p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm text-muted-foreground">
+                        Total withdrawal
+                      </span>
+
+                      <span className="text-xl font-semibold tabular-nums">
+                        $
+                        {!error && amount
+                          ? Number(amount).toFixed(2)
+                          : "0.00"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Error message */}
+                  {error && (
+                    <p
+                      id="withdraw-error"
+                      className="text-sm text-destructive"
+                      role="alert"
+                    >
+                      {error}
+                    </p>
+                  )}
+
+                  {/* Submit */}
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="h-12 w-full rounded-xl text-base"
+                    disabled={
+                      loading ||
+                      !!error ||
+                      !amount ||
+                      !accountId
+                    }
+                  >
+                    {loading ? (
+                      "Processing withdrawal..."
+                    ) : (
+                      <>
+                        Confirm withdrawal
+                        <ArrowRight
+                          className="ml-2 h-4 w-4"
+                          aria-hidden="true"
+                        />
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </>
+            )}
+          </section>
+
+          {/* Information panel */}
+          <aside className="relative isolate overflow-hidden rounded-4xl bg-featured px-6 py-8 text-featured-foreground sm:px-8 sm:py-10">
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-32 -right-24 -z-10 h-80 w-80 rounded-full border border-current opacity-15"
+            />
+
+            <div className="mb-6 grid h-12 w-12 place-items-center rounded-xl bg-featured-foreground/10">
+              <Wallet className="h-6 w-6" />
+            </div>
+
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Your money, your way.
+            </h2>
+
+            <p className="mt-3 text-sm leading-relaxed text-featured-foreground/80">
+              Access your money whenever you need it. Manage your
+              funds and keep track of your banking activities with
+              Capstone Bank.
+            </p>
+
+            <div className="mt-8 rounded-2xl border border-featured-foreground/10 bg-featured-foreground/5 p-5">
+              <div className="flex items-center gap-3">
+                <div className="grid h-10 w-10 place-items-center rounded-lg bg-featured-foreground/10">
+                  <CheckCircle className="h-5 w-5" />
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold">
+                    Secure transactions
+                  </p>
+
+                  <p className="mt-1 text-xs text-featured-foreground/75">
+                    Authenticated banking requests
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-featured-foreground/10 bg-featured-foreground/5 p-5">
+              <p className="text-sm font-semibold">
+                Need to manage your accounts?
               </p>
 
-              {/* Error message */}
-              {error && (
-                <p
-                  id="amount-error"
-                  className="text-sm text-destructive"
-                  role="alert"
-                >
-                  {error}
-                </p>
-              )}
+              <p className="mt-2 text-xs leading-relaxed text-featured-foreground/75">
+                View your existing accounts and manage your banking
+                activities from your dashboard.
+              </p>
 
-              {/* Submit button */}
               <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                disabled={loading || !!error || !amount || !accountId}
+                asChild
+                variant="secondary"
+                className="mt-5 w-full rounded-xl"
               >
-                {loading ? "Processing..." : "Withdraw"}
+                <a href="/accounts">
+                  View my accounts
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </a>
               </Button>
+            </div>
 
-            </form>
-          </>
-        )}
-
+          </aside>
+        </div>
       </section>
     </main>
   );
