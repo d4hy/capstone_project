@@ -46,9 +46,9 @@ Own the customer dashboard, account applications, and money movement. Prepare an
 
 Own the employee dashboard and application review. Lead the Jenkins pipeline.
 
-- [ ] Build the employee dashboard with customer search, personal and account information, balances, and the pending application queue.
-- [ ] Build approval and denial controls, refresh the queue on success, and handle empty queues and stale or repeated decisions. Give Lukas the shared review controls for the admin dashboard.
-- [ ] Connect staff screens to the existing API. Verify EMPLOYEE and ADMIN access and CUSTOMER rejection. Confirm with Juan that approval makes the account usable after a refresh.
+- [x] Build the employee dashboard with customer search, personal and account information, balances, and the pending application queue.
+- [x] Build approval and denial controls, refresh the queue on success, and handle empty queues and stale or repeated decisions. Give Lukas the shared review controls for the admin dashboard.
+- [x] Connect staff screens to the existing API. Verify EMPLOYEE and ADMIN access and CUSTOMER rejection. Confirm with Juan that approval makes the account usable after a refresh.
 - [ ] Build Jenkins stages for checkout, backend verification, frontend lint/build and tests as they are added, and deployments to EC2 and S3. Use tested commands from Cong and Lukas.
 - [ ] Configure deployment credentials through Jenkins and AWS roles. Verify that failed checks prevent deployment, that post-deployment checks report failures, and that a previous release can be restored.
 - [ ] Run the deployed employee workflow and review Lukas's admin screens against the shared application-review API.
