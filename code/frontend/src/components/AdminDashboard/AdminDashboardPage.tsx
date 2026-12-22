@@ -103,7 +103,7 @@ function AdminDashboard() {
     const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null);
     const dialogRef = useRef<HTMLDialogElement>(null);
 
-    function openAccountAction(action: AdminAccountAction, accountId: number) {
+    function accountAction(action: AdminAccountAction, accountId: number) {
         setPopupType(action);
         setSelectedAccountId(accountId);
         setPopupOpen(true);
@@ -157,7 +157,7 @@ function AdminDashboard() {
                 <AdminAllAccounts
                     allAccounts={allAccounts}
                     customers={customers}
-                    openAccountAction={openAccountAction}
+                    accountAction={accountAction}
                     reviewPendingAccount={reviewPendingAccount}
                     processingAccountId={processingAccountId}
                 />

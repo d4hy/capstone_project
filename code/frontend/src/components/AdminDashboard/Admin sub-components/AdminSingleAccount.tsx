@@ -13,14 +13,15 @@ export type AdminAccountReview = (accountId: number, approve: boolean) => void;
 
 type AdminSingleAccountProps = {
     account: Account;
-    openAccountAction: (action: AdminAccountAction, accountId: number) => void;
+    accountAction: (action: AdminAccountAction, accountId: number) => void;
     reviewPendingAccount: AdminAccountReview;
     processingAccountId: number | null;
 };
 
-function AdminSingleAccount({account, openAccountAction, reviewPendingAccount, processingAccountId}: AdminSingleAccountProps) {
+function AdminSingleAccount({account, accountAction, reviewPendingAccount, processingAccountId}: AdminSingleAccountProps) {
     // We ended up not reusing this, so I'm just gonna keep this hard coded
     const userRole = "ADMIN";
+    const isInactive = account.status === "CLOSED" || account.status === "DENIED";
 
     function getButtons(userRole: string) {
         if(account.status == "APPROVED") {
@@ -28,14 +29,14 @@ function AdminSingleAccount({account, openAccountAction, reviewPendingAccount, p
                 // show transaction buttons
                 return (
                     <>
-                        <Button size="sm" className="w-auto ml-auto" onClick={() => openAccountAction("deposit", account.id)}>Deposit</Button>
-                        <Button size="sm" className="w-auto" onClick={() => openAccountAction("withdraw", account.id)}>Withdraw</Button>
-                        <Button size="sm" className="w-auto" onClick={() => openAccountAction("transfer", account.id)}>Transfer</Button>
+                        <Button size="sm" className="w-auto ml-auto" onClick={() => accountAction("deposit", account.id)}>Deposit</Button>
+                        <Button size="sm" className="w-auto" onClick={() => accountAction("withdraw", account.id)}>Withdraw</Button>
+                        <Button size="sm" className="w-auto" onClick={() => accountAction("transfer", account.id)}>Transfer</Button>
                         <span
                             title={account.balance !== 0 ? "Accounts must have a $0.00 balance before it can be closed." : undefined}
                             className="inline-flex"
                         >
-                            <Button size="sm" variant={account.balance === 0 ? "destructive" : "secondary"} className={`w-auto ${account.balance !== 0 ? "pointer-events-none" : ""}`} onClick={() => openAccountAction("close", account.id)} disabled={account.balance !== 0}>Close</Button>
+                            <Button size="sm" variant={account.balance === 0 ? "destructive" : "secondary"} className={`w-auto ${account.balance !== 0 ? "pointer-events-none" : ""}`} onClick={() => accountAction("close", account.id)} disabled={account.balance !== 0}>Close</Button>
                         </span>
                     </>
                 );
@@ -73,7 +74,7 @@ function AdminSingleAccount({account, openAccountAction, reviewPendingAccount, p
     }
 
     return (
-        <li className="rounded-lg border bg-background p-4 snap-start w-7/8 min-w-fit">
+        <li className={`rounded-lg border p-4 snap-start w-7/8 min-w-fit ${isInactive ? "bg-muted text-muted-foreground opacity-60" : "bg-background"}`}>
             <div className="flex items-center gap-4">
                 <p className="font-medium">Account #{account.id}</p>
                 {getButtons(userRole)}
