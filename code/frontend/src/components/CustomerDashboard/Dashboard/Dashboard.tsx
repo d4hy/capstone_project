@@ -2,6 +2,7 @@
 import { Button } from '@/components/ui/button';
 import {
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
   UserRound,
@@ -43,7 +44,7 @@ function Dashboard() {
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
             {/* Deposit */}
             <Link
@@ -87,6 +88,27 @@ function Dashboard() {
 
               <div className="mt-5 flex items-center gap-2 text-sm font-medium text-accent-foreground">
                 Make a withdrawal
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+
+            {/* Transfer */}
+            <Link
+              to="/transfer"
+              className="group rounded-2xl border border-border bg-card p-6 text-card-foreground transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div className="mb-5 grid h-11 w-11 place-items-center rounded-xl bg-muted text-muted-foreground">
+                <ArrowLeftRight className="h-5 w-5" />
+              </div>
+
+              <h3 className="text-lg font-semibold">Transfer</h3>
+
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Move money between bank accounts.
+              </p>
+
+              <div className="mt-5 flex items-center gap-2 text-sm font-medium text-accent-foreground">
+                Make a transfer
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </div>
             </Link>

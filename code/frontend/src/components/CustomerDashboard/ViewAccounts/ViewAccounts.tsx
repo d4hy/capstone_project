@@ -1,23 +1,22 @@
 
 import { useAuth } from "@/context/auth";
+import type { Account } from "@/lib/accountSearch";
 import { useEffect, useState } from "react";
 
-interface Account {
-  id: number;
-  userId: number;
-  balance: number;
-  status: string;
-}
+type AccountWithOwners = Account & { owners: string[] | null };
 
 function ViewMyAccounts() {
-  const { authenticatedFetch } = useAuth();
+  const { authenticatedFetch, user } = useAuth();
 
-  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [accounts, setAccounts] = useState<AccountWithOwners[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
 
   // Retrieve authenticated user's accounts
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
     const fetchAccounts = async () => {
       try {
         setLoading(true);
@@ -27,6 +26,7 @@ function ViewMyAccounts() {
           "/api/v1/accounts",
           {
             method: "GET",
+            signal,
             headers: {
               "Content-Type": "application/json",
             },
@@ -38,20 +38,38 @@ function ViewMyAccounts() {
         }
 
         const data: Account[] = await response.json();
-        setAccounts(data);
+
+        // The account DTO identifies the applicant. The owner lookup returns every holder.
+        const accountsWithOwners = await Promise.all(data.map(async account => {
+          try {
+            const ownersResponse = await authenticatedFetch(`/api/v1/accounts/${account.id}`, { signal });
+            if (!ownersResponse.ok) return { ...account, owners: null };
+
+            const owners: string[] = await ownersResponse.json();
+            return { ...account, owners: owners.length ? owners : null };
+          } catch {
+            // Keep the account visible if this owner lookup fails.
+            return { ...account, owners: null };
+          }
+        }));
+
+        if (!signal.aborted) setAccounts(accountsWithOwners);
 
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Something went wrong"
-        );
+        if (!signal.aborted) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Something went wrong"
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     };
 
     void fetchAccounts();
+    return () => controller.abort();
   }, [authenticatedFetch]);
 
   // Calculate total balance
@@ -173,7 +191,11 @@ function ViewMyAccounts() {
                   </th>
 
                   <th className="px-6 py-4 font-medium">
-                    User ID
+                    Account Type
+                  </th>
+
+                  <th className="px-6 py-4 font-medium">
+                    Account Holders
                   </th>
 
                   <th className="px-6 py-4 font-medium">
@@ -196,8 +218,33 @@ function ViewMyAccounts() {
                       #{account.id}
                     </td>
 
-                    <td className="px-6 py-4 text-muted-foreground">
-                      {account.userId}
+                    <td className="px-6 py-4">
+                      {account.owners ? (
+                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                          account.owners.length > 1
+                            ? "bg-accent text-accent-foreground"
+                            : "bg-muted text-muted-foreground"
+                        }`}>
+                          {account.owners.length > 1 ? "Joint" : "Personal"}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Unavailable</span>
+                      )}
+                    </td>
+
+                    <td className="px-6 py-4">
+                      {account.owners ? (
+                        <ul className="space-y-1">
+                          {account.owners.map(owner => (
+                            <li key={owner}>
+                              {owner}
+                              {owner === user?.username && <span className="ml-1 text-xs text-muted-foreground">(you)</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <span className="text-muted-foreground">Could not load holders</span>
+                      )}
                     </td>
 
                     <td className="px-6 py-4 font-semibold tabular-nums">
