@@ -21,7 +21,15 @@ In DBeaver or another PostgreSQL SQL client, connect to your existing database a
 4. When upgrading existing tables, run [001_add_admin_role.sql](../code/backend/src/main/resources/db/migrations/001_add_admin_role.sql) if ADMIN is not yet allowed, and [002_add_closed_accounts.sql](../code/backend/src/main/resources/db/migrations/002_add_closed_accounts.sql) to allow CLOSED accounts. `CREATE TABLE IF NOT EXISTS` alone does not update existing constraints.
 5. Install [account-procedures.sql](../code/backend/src/main/resources/db/account-procedures.sql) in the same schema. Admin closure invokes this procedure; see [account closure and stored procedure](#account-closure-and-stored-procedure). The closure migration and procedure were installed in the Project 1 RDS schema on 2026-12-03; Spring Boot startup/JPA validation passed with bootstrap disabled.
 6. For the master ADMIN in the new schema, set `BANK_BOOTSTRAP_ENABLED=true` in your private `.env` and supply `MASTER_EMPLOYEE_USERNAME` and `MASTER_EMPLOYEE_PASSWORD`. The variable names are retained for compatibility. The created role is ADMIN and the password is encoded with Argon2id. After provisioning, turn the flag off. An existing ADMIN must have matching credentials in the supported format, while an existing EMPLOYEE or CUSTOMER with that username produces a conflict. Bootstrap is off by default.
-7. Optionally run [sample-data.sql](../code/backend/src/main/resources/db/sample-data.sql) in the selected capstone schema to insert fictional practice customers. Fresh sample passwords use Argon2id. Re-running preserves existing accounts and password hashes.
+7. Optionally run [sample-data.sql](../code/backend/src/main/resources/db/sample-data.sql) in the selected capstone schema to insert fictional practice customers and an employee. Fresh sample passwords use Argon2id. Re-running preserves existing accounts and password hashes.
+
+   | Username | Demo password | Role |
+   | --- | --- | --- |
+   | `sample.ava` | `SampleBank2026!` | CUSTOMER |
+   | `sample.noah` | `SampleBank2026!` | CUSTOMER |
+   | `sample.employee` | `PostmanStaff123!` | EMPLOYEE |
+
+   These are sample application credentials. The separate Project 1 Postman demo uses the accounts in the [Project 1 presentation script](PROJECT_1_PRESENTATION_SCRIPT.md).
 
 The URL format is `jdbc:postgresql://your-endpoint:5432/your_database?sslmode=require&currentSchema=project_2`. The schema must exist before startup. `code/backend/src/main/resources/application.yml` references `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, preserving the Project 0 variable names. Keep shared settings and defaults in YAML and private values in `.env`. Quoted `.env` values are supported and process environment values override `.env`. Keep real credentials out of Git and the exported Postman collections.
 
