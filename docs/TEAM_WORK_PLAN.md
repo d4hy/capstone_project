@@ -34,12 +34,15 @@ Own the customer dashboard, account applications, and money movement. Prepare an
 
 - [x] Build the customer dashboard for owned accounts, owners, balances, and PENDING, APPROVED, DENIED, and CLOSED statuses. Use the owner lookup endpoint for joint owners.
   - Operations WITHDRAW and DEPOSIT, require the current logged in user information as well as their account information.
+  - My Accounts now displays Personal or Joint and all account holders from `GET /api/v1/accounts/{accountId}`, identifying the signed-in customer with `(you)`. A failed owner lookup leaves the account visible with its ownership details marked unavailable.
 
 
 - [x] Build personal and joint account application forms and verify that both owners can see the joint account in the capstone database.
 - [x] Build reusable deposit, withdrawal, and transfer components. Connect them to the existing API and agree with Lukas on how the admin dashboard passes account choices and refreshes balances. Use the documented query parameters and handle transfers with an empty response body.
+  - Added Transfer to the customer dashboard and connected the form at `/transfer` to `PATCH /api/v1/accounts/{accountId}/transfer` using the session-aware API client. Customers select an approved source account, enter the destination ID and amount, and receive validation, submission feedback, and refreshed balances.
 - [x] Validate amount and precision, prevent duplicate submissions, and show pending and error states. Refresh balances after success or before retrying an operation whose outcome is uncertain.
 - [x] Verify ownership, invalid amounts, overdrafts, blocked operations on non-approved accounts, and failed-transfer rollback. Preserve transaction boundaries and row-lock order if banking code changes. Run the relevant PostgreSQL tests.
+- [ ] Verify the completed customer transfer and joint-owner display through the deployed frontend using demo accounts. The production build, lint for the changed files, and mocked browser checks passed, and both sample joint owners retrieved the same account through the local API.
 - [ ] Prepare the isolated capstone PostgreSQL schema and customer/joint-account demo fixtures. Coordinate migrations, stored procedure installation, and RDS verification with Lukas. Review Stephen's application decisions from the customer dashboard.
 
 ## Stephen
@@ -82,7 +85,7 @@ Own the admin dashboard and backend container deployment to EC2.
 - [ ] Integrate one flow early. Register, sign in, apply for an account, approve it as an employee, then deposit and confirm the updated balance.
 - [ ] Run backend verification with PostgreSQL tests enabled and maintain the inherited 80% service coverage target. Run frontend checks, Postman collections, and deployed browser checks for all three roles.
 - [ ] Verify balances, ownership, application status, and closure history after a backend restart. Document working local setup, production URLs, deployment and recovery commands, and test results.
-- [ ] Rehearse the 10-minute demonstration and 5-minute Q&A. Give each person about 1 minute 45 seconds for their part and reserve the remaining 1 minute 15 seconds for transitions and the deployment overview.
+- [ ] Rehearse the presentation with 5–10 minutes per person, aiming for seven minutes each, followed by a brief team wrap-up and Q&A. Follow the [presentation script](CAPSTONE_PRESENTATION_SCRIPT.md) for the running order.
 
 ## Deployment ownership
 
