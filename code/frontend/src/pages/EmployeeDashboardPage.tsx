@@ -4,6 +4,72 @@ import {getPendingApplications, reviewApplication} from '@/lib/accountReview';
 import type { Account } from '@/lib/accountSearch';
 import { searchCustomers, getCustomerFullName, type Customer} from '@/lib/customerSearch';
 
+function CustomerAccountList({ customerId }: { customerId: number }) {
+    const { authenticatedFetch } = useAuth();
+    const [accounts, setAccounts] = useState<Account[] | null>(null);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+
+        async function loadAccounts() {
+            try {
+                const response = await authenticatedFetch(`/api/v1/customers/${customerId}/accounts`, { signal });
+                if (!response.ok) throw new Error(`Unable to retrieve accounts. HTTP ${response.status}`);
+
+                const customerAccounts: Account[] = await response.json();
+                if (!signal.aborted) {
+                    setAccounts(customerAccounts);
+                    setError('');
+                }
+            } catch (err) {
+                if (!signal.aborted) {
+                    setError(err instanceof Error ? err.message : 'Unable to load customer accounts.');
+                }
+            }
+        }
+
+        void loadAccounts();
+        return () => controller.abort();
+    }, [authenticatedFetch, customerId]);
+
+    if (error) return <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>;
+    if (!accounts) return <p role="status" className="mt-4 text-sm text-muted-foreground">Loading customer accounts...</p>;
+    if (accounts.length === 0) return <p className="mt-4 text-sm text-muted-foreground">This customer has no bank accounts.</p>;
+
+    return (
+        <div className="mt-5 overflow-x-auto rounded-lg border">
+            <table className="w-full text-left text-sm">
+                <thead className="bg-muted/50 text-muted-foreground">
+                    <tr>
+                        <th scope="col" className="px-4 py-3 font-medium">Account ID</th>
+                        <th scope="col" className="px-4 py-3 font-medium">Balance</th>
+                        <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                    </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                    {accounts.map(account => (
+                        <tr key={account.id}>
+                            <td className="px-4 py-3 font-medium">#{account.id}</td>
+                            <td className="px-4 py-3 tabular-nums">
+                                {account.balance.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
+                            </td>
+                            <td className="px-4 py-3">
+                                <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                                    account.status === 'APPROVED' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
+                                }`}>
+                                    {account.status}
+                                </span>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
 function EmployeeDashboardPage() {
     const { authenticatedFetch } = useAuth();
 
@@ -20,6 +86,7 @@ function EmployeeDashboardPage() {
     const [customerLoading, setCustomerLoading] = useState(true);
     const [customerError, setCustomerError] = useState('');
     const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+    const [customerAccountsVersion, setCustomerAccountsVersion] = useState(0);
 
     // Filter with the search bar
     const filteredCustomers = customerSearch.trim() ? searchCustomers(customers, customerSearch): [];
@@ -63,6 +130,8 @@ function EmployeeDashboardPage() {
 
         try {
             await reviewApplication(authenticatedFetch, accountId, approve);
+
+            setCustomerAccountsVersion(version => version + 1);
 
             setMessage(
                 `Application for account #${accountId} has been ${ approve ? 'approved' : 'denied'}.`
@@ -176,13 +245,22 @@ function EmployeeDashboardPage() {
                                     {getCustomerFullName(selectedCustomer)}
                                 </h3>
 
-                                <button
-                                    type="button"
-                                    onClick={() => setSelectedCustomer(null)}
-                                    className="rounded-lg border px-3 py-1 text-sm"
-                                >
-                                    Clear
-                                </button>
+                                <div className="flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setCustomerAccountsVersion(version => version + 1)}
+                                        className="rounded-lg border px-3 py-1 text-sm"
+                                    >
+                                        Refresh accounts
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedCustomer(null)}
+                                        className="rounded-lg border px-3 py-1 text-sm"
+                                    >
+                                        Clear
+                                    </button>
+                                </div>
                             </div>
 
                             <div className="mt-3 space-y-2 text-sm">
@@ -216,6 +294,11 @@ function EmployeeDashboardPage() {
                                     {selectedCustomer.role}
                                 </p>
                             </div>
+
+                            <CustomerAccountList
+                                key={`${selectedCustomer.id}:${customerAccountsVersion}`}
+                                customerId={selectedCustomer.id}
+                            />
                         </div>
                     ) : (
                         <p className="mt-4 rounded-lg border bg-background p-4 text-sm text-muted-foreground">
